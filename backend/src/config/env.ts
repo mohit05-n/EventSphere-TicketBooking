@@ -21,6 +21,7 @@ const envSchema = z.object({
     .default(
       'postgresql://eventsphere:eventsphere_dev_password@localhost:5432/eventsphere_dev?schema=public',
     ),
+  DIRECT_URL: z.string().optional(),
   TEST_DATABASE_URL: z.string().optional(),
   JWT_SECRET: z
     .string()

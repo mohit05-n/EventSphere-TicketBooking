@@ -7,6 +7,10 @@ import { normalizeEmail } from '../src/utils/normalization';
 dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
+if (!process.env.DIRECT_URL && process.env.DATABASE_URL) {
+  process.env.DIRECT_URL = process.env.DATABASE_URL;
+}
+
 const prisma = new PrismaClient();
 
 async function main(): Promise<void> {

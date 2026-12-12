@@ -1,82 +1,113 @@
 # EventSphere Deployment Guide (Render + Neon PostgreSQL)
 
-EventSphere is structured as a single deployable Docker container where the Node.js/Express backend serves both the REST API (`/api/*`) and the compiled React SPA (`frontend/dist`) on the same origin.
+EventSphere is packaged as a single production Docker container (`./Dockerfile`) where the Express backend serves both the REST API (`/api/*`) and the compiled React SPA (`frontend/dist`, including local WebP photographs under `frontend/dist/images/events/`) on the same origin.
+
+Frontend requests use relative `/api/*` paths, and Express binds to `0.0.0.0` on `process.env.PORT`.
+
+---
 
 ## 1. Create a Neon PostgreSQL Database
 
-1. Sign in to [Neon](https://neon.tech) and create a new project (PostgreSQL 16).
-2. From the Neon dashboard, copy both connection strings (ensure `sslmode=require` is included for TLS):
-   - **Pooled connection string** (for `DATABASE_URL` in high-concurrency runtime) or direct string.
-   - **Direct connection string** (for `DIRECT_URL`, used by Prisma migrations).
-   - Example format (replace placeholders with your Neon credentials):
-     ```text
-     DATABASE_URL=postgresql://<user>:<password>@<ep-host>-pooler.<region>.aws.neon.tech/<db>?sslmode=require
-     DIRECT_URL=postgresql://<user>:<password>@<ep-host>.<region>.aws.neon.tech/<db>?sslmode=require
-     ```
+1. Sign in to [Neon](https://neon.tech) and create a PostgreSQL 16 project.
+2. In your Neon dashboard -> **Connection Details**, copy both TLS-enabled (`sslmode=require`) connection strings:
+   - **Pooled connection string** (host contains `-pooler`) -> use for `DATABASE_URL`
+   - **Direct connection string** (unpooled direct host) -> use for `DIRECT_URL` (used by Prisma migrations and DDL locks)
 
-## 2. Push Code to GitHub
+```text
+DATABASE_URL=postgresql://<user>:<password>@<ep-host>-pooler.<region>.aws.neon.tech/<db>?sslmode=require
+DIRECT_URL=postgresql://<user>:<password>@<ep-host>.<region>.aws.neon.tech/<db>?sslmode=require
+```
 
-1. Create a new GitHub repository (do not force-push or erase commit history).
-2. Add the remote and push `main`:
-   ```bash
-   git remote add origin https://github.com/<your-username>/EventSphere.git
-   git push -u origin main
-   ```
+---
 
-## 3. Deploy on Render Web Service
+## 2. Push Code to GitHub (GitHub Desktop or CLI)
+
+Verify your local working tree is clean on `main`, then push using **GitHub Desktop** (**Publish branch** / **Push origin**) or Git CLI without altering existing commit history:
+
+```powershell
+git remote add origin https://github.com/<your-username>/EventSphere.git
+git push -u origin main
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) will automatically run linting, formatting, TypeScript checks, unit + integration suites, coverage, production build, and Playwright E2E tests.
+
+---
+
+## 3. Configure Render Web Service (Free Tier Compatible)
 
 1. In [Render](https://render.com), click **New + -> Web Service** and connect your GitHub repository.
-2. Configure service settings:
+2. Set the service configuration:
    - **Runtime**: `Docker`
    - **Dockerfile Path**: `./Dockerfile`
    - **Branch**: `main`
+   - **Pre-Deploy Command**: _(Leave empty — not needed on Free tier; [`backend/scripts/start-prod.mjs`](../backend/scripts/start-prod.mjs) safely runs `prisma migrate deploy` automatically on container startup before binding Express.)_
    - **Health Check Path**: `/api/health`
-3. Configure Environment Variables in Render:
-   - `NODE_ENV`: `production`
-   - `PORT`: `5000` (Render sets `PORT` dynamically; Express binds `0.0.0.0:${PORT}`)
-   - `DATABASE_URL`: `<your Neon PostgreSQL connection string with ?sslmode=require>`
-   - `DIRECT_URL`: `<your Neon direct PostgreSQL connection string with ?sslmode=require>`
-   - `JWT_SECRET`: `<generate a cryptographically random 64-char secret>`
-   - `JWT_EXPIRES_IN`: `15m`
-   - `ENABLE_SWAGGER`: `true` (or `false` if hiding API docs in strict production)
-   - `LOG_LEVEL`: `info`
-4. Trigger deployment.
+3. Configure exact **Environment Variables** in Render:
 
-## 4. Run Production Database Migrations
+| Variable Name               | Required | Example / Value                                                 | Notes                                                                    |
+| --------------------------- | -------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `NODE_ENV`                  | Yes      | `production`                                                    | Enables production error handling, CSP, and static SPA serving           |
+| `PORT`                      | Yes      | `5000` (or Render-assigned port)                                | Express listens on `0.0.0.0:${PORT}`                                     |
+| `DATABASE_URL`              | Yes      | `<Neon pooled connection string with ?sslmode=require>`         | Primary PostgreSQL connection URL                                        |
+| `DIRECT_URL`                | Yes      | `<Neon direct connection string with ?sslmode=require>`         | Direct connection URL required by Prisma migrations (`directUrl`)        |
+| `JWT_SECRET`                | Yes      | `<cryptographically random 64-character secret>`                | Must be >= 32 characters and never start with `dev_only_`                |
+| `JWT_EXPIRES_IN`            | Yes      | `15m`                                                           | Short-lived access token lifetime                                        |
+| `ENABLE_SWAGGER`            | Optional | `true`                                                          | Exposes `/api/docs` Swagger UI (`false` disables Swagger UI)             |
+| `LOG_LEVEL`                 | Optional | `info`                                                          | Structured Pino log level                                                |
+| `AUTH_RATE_LIMIT_WINDOW_MS` | Optional | `900000`                                                        | Auth limiter window in milliseconds (default 15 minutes)                 |
+| `AUTH_RATE_LIMIT_MAX`       | Optional | `20`                                                            | Max register/login requests per window per IP                            |
+| `SKIP_STARTUP_MIGRATIONS`   | Optional | `false`                                                         | Set `true` only if managing `migrate deploy` via an external job/step    |
 
-Run Prisma production migrations against your Neon database (from a secure local shell with `DATABASE_URL`/`DIRECT_URL` set, or Render Shell / Pre-Deploy Command):
+4. Click **Create Web Service** and wait for the Docker build & startup health check (`/api/health` -> HTTP `200`, `"status": "ok"`, `"database": "connected"`).
 
-```bash
+---
+
+## 4. Initialize Neon Database, Admin User & Demo Events from Local Windows PowerShell
+
+Because Render Free Tier does not include an interactive Shell tab, run initial verification, admin creation, and optional demo seeding securely from your **local Windows PowerShell** terminal (after the Render deploy or manually beforehand):
+
+> **Security**: Never commit Neon passwords or `ADMIN_PASSWORD` into `.env`, scripts, or Git. Keep secrets scoped strictly to the current PowerShell session and remove them afterward.
+
+```powershell
+# 1. Set temporary Neon credentials in your current PowerShell session only
+$env:DATABASE_URL = "postgresql://<user>:<password>@<ep-host>-pooler.<region>.aws.neon.tech/<db>?sslmode=require"
+$env:DIRECT_URL = "postgresql://<user>:<password>@<ep-host>.<region>.aws.neon.tech/<db>?sslmode=require"
+
+# 2. (Optional if running manually prior to first Render boot) Apply pending Prisma migrations safely
 npm run db:migrate:deploy
-```
 
-> Never run `prisma migrate dev`, `prisma migrate reset`, or unguarded demo seeds in production.
-
-## 5. Securely Bootstrap a Production Administrator
-
-Use the dedicated idempotent bootstrap script with explicitly provided environment variables (never use local demo passwords in production):
-
-```bash
-ADMIN_NAME="Platform Administrator" \
-ADMIN_EMAIL="admin@yourdomain.com" \
-ADMIN_PASSWORD="<strong-unique-password-12+-chars>" \
+# 3. Create the production administrator idempotently (password must be >= 12 chars)
+$env:ADMIN_NAME = "Platform Administrator"
+$env:ADMIN_EMAIL = "admin@yourdomain.com"
+$env:ADMIN_PASSWORD = "<strong-unique-password-12+-chars>"
 npm run db:bootstrap-admin
+
+# 4. (Optional showcase step) Seed the 12 fictional demo events idempotently without overwriting bookings
+$env:NODE_ENV = "production"
+$env:ALLOW_DEMO_SEED = "true"
+npm run db:seed
+
+# 5. Clear sensitive environment variables from your local terminal session
+Remove-Item Env:DATABASE_URL, Env:DIRECT_URL, Env:ADMIN_NAME, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD, Env:NODE_ENV, Env:ALLOW_DEMO_SEED -ErrorAction SilentlyContinue
 ```
 
-## 6. Optional Demo Event Seeding
+> **Note on `db:seed` vs `db:bootstrap-admin`**:
+>
+> - `npm run db:bootstrap-admin` creates only the explicit production `ADMIN` account and refuses to overwrite non-admin accounts or accept passwords under 12 characters.
+> - `npm run db:seed` refuses to run under `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true` is explicitly passed, and uses safe upserts (`update: {}`) so existing bookings, ticket totals, and seat availability are never modified.
 
-If you want to populate the 12 fictional demo events in a staging or showcase deployment, run the demo seed explicitly with `ALLOW_DEMO_SEED=true`:
+---
 
-```bash
-ALLOW_DEMO_SEED=true npm run db:seed
-```
+## 5. Verify the Deployed Service
 
-## 7. Verify the Deployed Service
-
-1. Check liveness & PostgreSQL readiness:
+1. **Health & Database Readiness**:
    ```text
-   GET https://<your-app>.onrender.com/api/health
+   GET https://<your-service>.onrender.com/api/health
    ```
-   Expected response: HTTP `200` with `"status": "ok"` and `"database": "connected"`.
-2. Open `https://<your-app>.onrender.com/` in the browser, register a user, browse events, book tickets, and cancel a reservation.
-3. Log in with your bootstrapped administrator account to verify `/admin` dashboard access.
+   Expected HTTP `200`: `{"status":"ok","service":"eventsphere-api","database":"connected"}`.
+2. **SPA Routing & Page Refresh**:
+   - Open `https://<your-service>.onrender.com/events` and press **F5 / Refresh** in the browser — Express fallback serves `index.html` cleanly without 404 errors, while unknown `/api/*` paths return JSON `404`.
+3. **Static Event Photographs**:
+   - Confirm all 12 demo event photographs under `/images/events/*.webp` render properly on the dashboard, details view, and reservation modal.
+4. **Swagger API Documentation** (when `ENABLE_SWAGGER=true`):
+   - Open `https://<your-service>.onrender.com/api/docs`.
