@@ -142,4 +142,23 @@ export class EventService {
       rethrowIfDuplicateEventCode(err);
     }
   }
+
+  async deleteEvent(id: string): Promise<void> {
+    await prisma.$transaction(async (tx) => {
+      const existing = await this.eventRepository.lockActiveById(id, tx);
+      if (!existing) {
+        throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+      }
+
+      const confirmedCount = await this.eventRepository.countConfirmedBookings(id, tx);
+      if (confirmedCount > 0) {
+        throw new ConflictError(
+          'Cannot delete an event that still has confirmed bookings',
+          'EVENT_HAS_CONFIRMED_BOOKINGS',
+        );
+      }
+
+      await this.eventRepository.updateById(id, { deletedAt: new Date() }, tx);
+    });
+  }
 }

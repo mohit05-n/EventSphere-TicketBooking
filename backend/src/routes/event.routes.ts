@@ -14,6 +14,7 @@ export function createEventRouter(): Router {
   router.get('/', authenticate, eventController.listUpcoming);
   router.post('/', authenticate, requireRole(UserRole.ADMIN), eventController.create);
   router.put('/:id', authenticate, requireRole(UserRole.ADMIN), eventController.update);
+  router.delete('/:id', authenticate, requireRole(UserRole.ADMIN), eventController.remove);
 
   return router;
 }

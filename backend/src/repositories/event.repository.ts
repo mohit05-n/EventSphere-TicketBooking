@@ -55,6 +55,15 @@ export class EventRepository {
     });
   }
 
+  async countConfirmedBookings(eventId: string, db: PrismaTx = prisma): Promise<number> {
+    return db.booking.count({
+      where: {
+        eventId,
+        status: 'CONFIRMED',
+      },
+    });
+  }
+
   async findUpcoming(now: Date): Promise<Event[]> {
     return prisma.event.findMany({
       where: {
