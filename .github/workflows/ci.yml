@@ -1,0 +1,93 @@
+name: EventSphere CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Build, Lint, Test & E2E
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: eventsphere
+          POSTGRES_PASSWORD: eventsphere_ci_password
+          POSTGRES_DB: eventsphere_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U eventsphere -d eventsphere_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://eventsphere:eventsphere_ci_password@127.0.0.1:5433/eventsphere_test?schema=public
+      DIRECT_URL: postgresql://eventsphere:eventsphere_ci_password@127.0.0.1:5433/eventsphere_test?schema=public
+      TEST_DATABASE_URL: postgresql://eventsphere:eventsphere_ci_password@127.0.0.1:5433/eventsphere_test?schema=public
+      JWT_SECRET: ci_pipeline_eventsphere_secret_key_at_least_32_characters_long
+      JWT_EXPIRES_IN: 15m
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Apply test database migrations
+        run: npm run db:migrate:test --workspace=backend
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Prettier formatting check
+        run: npm run format:check
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+      - name: Generate test coverage reports
+        run: npm run test:coverage
+
+      - name: Build frontend and backend
+        run: npm run build
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
+
+      - name: Upload test and coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eventsphere-test-artifacts
+          path: |
+            backend/coverage/
+            frontend/coverage/
+            playwright-report/
+            docs/test-reports/
+          retention-days: 14
