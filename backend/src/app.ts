@@ -1,9 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
+import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
 import { logger } from './config/logger';
+import { openApiSpec } from './docs/openapi';
 import { errorHandler } from './middleware/errorHandler';
 import { createAdminRouter } from './routes/admin.routes';
 import { createAuthRouter } from './routes/auth.routes';
@@ -12,6 +16,8 @@ import { createEventRouter } from './routes/event.routes';
 
 export interface AppDependencies {
   checkDatabaseReadiness?: () => Promise<boolean>;
+  serveStatic?: boolean;
+  frontendDistDir?: string;
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
@@ -58,6 +64,21 @@ export function createApp(deps: AppDependencies = {}): Express {
   app.use('/api/bookings', createBookingRouter());
   app.use('/api/admin', createAdminRouter());
 
+  if (env.ENABLE_SWAGGER) {
+    app.get('/api/docs.json', (_req: Request, res: Response) => {
+      res.status(200).json(openApiSpec);
+    });
+
+    app.use(
+      '/api/docs',
+      helmet({ contentSecurityPolicy: false }),
+      swaggerUi.serve,
+      swaggerUi.setup(openApiSpec, {
+        customSiteTitle: 'EventSphere API Documentation',
+      }),
+    );
+  }
+
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({
       error: {
@@ -68,6 +89,21 @@ export function createApp(deps: AppDependencies = {}): Express {
   });
 
   app.use(errorHandler);
+
+  const shouldServeStatic = deps.serveStatic ?? env.NODE_ENV === 'production';
+  const staticDir = deps.frontendDistDir ?? path.resolve(__dirname, '../../frontend/dist');
+  const indexHtmlPath = path.join(staticDir, 'index.html');
+
+  if (shouldServeStatic && fs.existsSync(indexHtmlPath)) {
+    app.use(express.static(staticDir));
+    app.get('*', (req: Request, res: Response, next) => {
+      if (req.path.startsWith('/api')) {
+        next();
+        return;
+      }
+      res.sendFile(indexHtmlPath);
+    });
+  }
 
   return app;
 }
