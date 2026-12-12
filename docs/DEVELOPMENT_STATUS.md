@@ -7,8 +7,8 @@ Last Updated: 2026-12-12
 - [x] **Phase 0**: Workspace and infrastructure setup (verified)
 - [x] **Phase 1**: Database architecture (PostgreSQL + Prisma + migrations + seed) (verified)
 - [x] **Phase 2**: Authentication and authorization (TDD Cycles 1–3) (verified)
-- [ ] **Phase 3**: Event management (TDD Cycles 4–7) (in progress)
-- [ ] **Phase 4**: Search and filtering (TDD Cycle 8)
+- [x] **Phase 3**: Event management (TDD Cycles 4–7) (verified)
+- [ ] **Phase 4**: Search and filtering (TDD Cycle 8) (in progress)
 - [ ] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10)
 - [ ] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13)
 - [ ] **Phase 7**: Professional frontend design
@@ -33,6 +33,7 @@ Last Updated: 2026-12-12
 | Cycle 4: Event Creation (`POST /api/events`) | 5 integration tests (`events-create.test.ts`) | 404 Not Found before route implemented | 5/5 failed with 404 in Red; 5/5 passed in Green (no refactor needed) | `7cd0e4d` | `0524993` | _None needed_ | Passed |
 | Cycle 5: Upcoming Events (`GET /api/events`) | 2 integration tests (`events-list.test.ts`) | 404 Not Found before route implemented | 2/2 failed with 404 in Red; 2/2 passed in Green (no refactor needed) | `6bd8245` | `4b54baa` | _None needed_ | Passed |
 | Cycle 6: Event Update (`PUT /api/events/:id`) | 6 integration tests (`events-update.test.ts`) | 404 Not Found before route implemented | 6/6 failed with 404 in Red; 6/6 passed in Green; refactored to `FOR UPDATE` tx | `5d0667d` | `cdd62e8` | `cb5ba33` | Passed |
+| Cycle 7: Event Deletion (`DELETE /api/events/:id`) | 4 integration tests (`events-delete.test.ts`) | 404 Not Found before route implemented | 4/4 failed with 404 in Red; 4/4 passed in Green (no refactor needed) | `531fda0` | `fc9f4a8` | _None needed_ | Passed |
 
 ## Active Blockers & Notes
 
@@ -40,4 +41,4 @@ Last Updated: 2026-12-12
 
 ## Remaining Work
 
-- Phase 3: Execute strict Red-Green-Refactor TDD cycles for Event Creation (Cycle 4), Upcoming Events (Cycle 5), Event Update (Cycle 6), and Event Soft Deletion (Cycle 7).
+- Phase 4: Execute strict Red-Green-Refactor TDD cycle for Event Search & Filtering (`GET /api/events/search`, Cycle 8), then proceed to Phase 5 (Bookings & Concurrency).
