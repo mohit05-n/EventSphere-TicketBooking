@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import { env } from './config/env';
 import { logger } from './config/logger';
+import { errorHandler } from './middleware/errorHandler';
+import { createAuthRouter } from './routes/auth.routes';
 
 export interface AppDependencies {
   checkDatabaseReadiness?: () => Promise<boolean>;
@@ -48,6 +50,8 @@ export function createApp(deps: AppDependencies = {}): Express {
     });
   });
 
+  app.use('/api/auth', createAuthRouter());
+
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({
       error: {
@@ -56,6 +60,8 @@ export function createApp(deps: AppDependencies = {}): Express {
       },
     });
   });
+
+  app.use(errorHandler);
 
   return app;
 }
