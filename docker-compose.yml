@@ -1,0 +1,39 @@
+services:
+  postgres_dev:
+    image: postgres:16-alpine
+    container_name: eventsphere-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eventsphere
+      POSTGRES_PASSWORD: eventsphere_dev_password
+      POSTGRES_DB: eventsphere_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - eventsphere_pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U eventsphere -d eventsphere_dev']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_test:
+    image: postgres:16-alpine
+    container_name: eventsphere-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eventsphere
+      POSTGRES_PASSWORD: eventsphere_dev_password
+      POSTGRES_DB: eventsphere_test
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U eventsphere -d eventsphere_test']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  eventsphere_pgdata_dev:
