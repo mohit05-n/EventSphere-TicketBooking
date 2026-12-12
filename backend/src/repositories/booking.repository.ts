@@ -20,4 +20,12 @@ export class BookingRepository {
   async create(data: CreateBookingRecordData, db: PrismaTx = prisma): Promise<Booking> {
     return db.booking.create({ data });
   }
+
+  async findByUserIdWithEvent(userId: string) {
+    return prisma.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
+  }
 }

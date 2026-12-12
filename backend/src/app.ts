@@ -7,6 +7,7 @@ import { logger } from './config/logger';
 import { errorHandler } from './middleware/errorHandler';
 import { createAdminRouter } from './routes/admin.routes';
 import { createAuthRouter } from './routes/auth.routes';
+import { createBookingRouter } from './routes/booking.routes';
 import { createEventRouter } from './routes/event.routes';
 
 export interface AppDependencies {
@@ -54,6 +55,7 @@ export function createApp(deps: AppDependencies = {}): Express {
 
   app.use('/api/auth', createAuthRouter());
   app.use('/api/events', createEventRouter());
+  app.use('/api/bookings', createBookingRouter());
   app.use('/api/admin', createAdminRouter());
 
   app.use('/api', (_req: Request, res: Response) => {

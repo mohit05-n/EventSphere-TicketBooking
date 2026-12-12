@@ -24,6 +24,10 @@ export interface BookingDto {
   eventDateTimeSnapshot: Date;
 }
 
+export interface BookingWithEventDto extends BookingDto {
+  event: EventDto;
+}
+
 export function toBookingDto(booking: Booking): BookingDto {
   return {
     id: booking.id,
@@ -117,5 +121,13 @@ export class BookingService {
         event: toEventDto(updatedEvent),
       };
     });
+  }
+
+  async getMyBookings(userId: string): Promise<BookingWithEventDto[]> {
+    const bookings = await this.bookingRepository.findByUserIdWithEvent(userId);
+    return bookings.map((booking) => ({
+      ...toBookingDto(booking),
+      event: toEventDto(booking.event),
+    }));
   }
 }
