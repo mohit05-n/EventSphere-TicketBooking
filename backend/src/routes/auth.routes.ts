@@ -2,6 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env';
 import { AuthController } from '../controllers/auth.controller';
+import { authenticate } from '../middleware/auth.middleware';
 import { UserRepository } from '../repositories/user.repository';
 import { AuthService } from '../services/auth.service';
 
@@ -27,6 +28,7 @@ export function createAuthRouter(): Router {
 
   router.post('/register', authRateLimiter, authController.register);
   router.post('/login', authRateLimiter, authController.login);
+  router.get('/me', authenticate, authController.me);
 
   return router;
 }

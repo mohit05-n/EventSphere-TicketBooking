@@ -5,6 +5,7 @@ import pinoHttp from 'pino-http';
 import { env } from './config/env';
 import { logger } from './config/logger';
 import { errorHandler } from './middleware/errorHandler';
+import { createAdminRouter } from './routes/admin.routes';
 import { createAuthRouter } from './routes/auth.routes';
 
 export interface AppDependencies {
@@ -51,6 +52,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   });
 
   app.use('/api/auth', createAuthRouter());
+  app.use('/api/admin', createAdminRouter());
 
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({
