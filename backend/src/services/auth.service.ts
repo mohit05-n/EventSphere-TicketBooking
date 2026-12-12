@@ -32,6 +32,19 @@ export function toSafeUser(user: User): SafeUserDto {
   };
 }
 
+function buildAuthResult(user: User): AuthResult {
+  const token = signAccessToken({
+    sub: user.id,
+    email: user.email,
+    role: user.role,
+  });
+
+  return {
+    user: toSafeUser(user),
+    token,
+  };
+}
+
 export class AuthService {
   constructor(private readonly userRepository: UserRepository) {}
 
@@ -52,16 +65,7 @@ export class AuthService {
         role: UserRole.USER,
       });
 
-      const token = signAccessToken({
-        sub: user.id,
-        email: user.email,
-        role: user.role,
-      });
-
-      return {
-        user: toSafeUser(user),
-        token,
-      };
+      return buildAuthResult(user);
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         throw new ConflictError(
@@ -86,15 +90,6 @@ export class AuthService {
       throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
     }
 
-    const token = signAccessToken({
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
-    return {
-      user: toSafeUser(user),
-      token,
-    };
+    return buildAuthResult(user);
   }
 }
