@@ -69,3 +69,14 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+export const uuidParamSchema = z.string().uuid('Invalid event ID format');
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided to update the event',
+  });
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;

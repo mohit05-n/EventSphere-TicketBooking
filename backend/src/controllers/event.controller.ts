@@ -1,6 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/event.service';
-import { createEventSchema } from '../validators/event.validator';
+import {
+  createEventSchema,
+  updateEventSchema,
+  uuidParamSchema,
+} from '../validators/event.validator';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -19,6 +23,17 @@ export class EventController {
     try {
       const events = await this.eventService.listUpcomingEvents();
       res.status(200).json({ events });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = uuidParamSchema.parse(req.params.id);
+      const input = updateEventSchema.parse(req.body);
+      const event = await this.eventService.updateEvent(id, input);
+      res.status(200).json({ event });
     } catch (err) {
       next(err);
     }

@@ -1,9 +1,9 @@
 import { Event, Prisma } from '@prisma/client';
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, NotFoundError } from '../errors/AppError';
 import { EventRepository } from '../repositories/event.repository';
 import { decimalToNumber } from '../utils/money';
 import { normalizeEventCode } from '../utils/normalization';
-import { CreateEventInput } from '../validators/event.validator';
+import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
 
 export interface EventDto {
   id: string;
@@ -77,5 +77,67 @@ export class EventService {
   async listUpcomingEvents(): Promise<EventDto[]> {
     const events = await this.eventRepository.findUpcoming(new Date());
     return events.map(toEventDto);
+  }
+
+  async updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {
+    const existing = await this.eventRepository.findActiveById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+
+    let normalizedCode: string | undefined;
+    if (input.eventCode !== undefined) {
+      normalizedCode = normalizeEventCode(input.eventCode);
+      if (normalizedCode !== existing.eventCode) {
+        const duplicate = await this.eventRepository.findByCode(normalizedCode);
+        if (duplicate && duplicate.id !== id) {
+          throw new ConflictError(
+            'An event with this event code already exists',
+            'EVENT_CODE_EXISTS',
+          );
+        }
+      }
+    }
+
+    let nextTotalSeats: number | undefined;
+    let nextSeatsAvailable: number | undefined;
+    if (input.totalSeats !== undefined) {
+      const bookedSeats = existing.totalSeats - existing.seatsAvailable;
+      if (input.totalSeats < bookedSeats) {
+        throw new ConflictError(
+          `Total seats cannot be less than the ${bookedSeats} already booked seats`,
+          'CAPACITY_CONFLICT',
+        );
+      }
+      nextTotalSeats = input.totalSeats;
+      nextSeatsAvailable = input.totalSeats - bookedSeats;
+    }
+
+    try {
+      const updated = await this.eventRepository.updateById(id, {
+        ...(normalizedCode !== undefined ? { eventCode: normalizedCode } : {}),
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.description !== undefined ? { description: input.description } : {}),
+        ...(input.venue !== undefined ? { venue: input.venue } : {}),
+        ...(input.category !== undefined ? { category: input.category } : {}),
+        ...(input.dateTime !== undefined ? { dateTime: input.dateTime } : {}),
+        ...(input.ticketPrice !== undefined
+          ? { ticketPrice: new Prisma.Decimal(input.ticketPrice.toFixed(2)) }
+          : {}),
+        ...(nextTotalSeats !== undefined ? { totalSeats: nextTotalSeats } : {}),
+        ...(nextSeatsAvailable !== undefined ? { seatsAvailable: nextSeatsAvailable } : {}),
+        ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+      });
+
+      return toEventDto(updated);
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        throw new ConflictError(
+          'An event with this event code already exists',
+          'EVENT_CODE_EXISTS',
+        );
+      }
+      throw err;
+    }
   }
 }

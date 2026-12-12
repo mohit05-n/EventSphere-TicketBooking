@@ -19,8 +19,24 @@ export class EventRepository {
     return prisma.event.findUnique({ where: { eventCode } });
   }
 
+  async findActiveById(id: string): Promise<Event | null> {
+    return prisma.event.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
+  }
+
   async create(data: CreateEventRecordData): Promise<Event> {
     return prisma.event.create({ data });
+  }
+
+  async updateById(id: string, data: Prisma.EventUpdateInput): Promise<Event> {
+    return prisma.event.update({
+      where: { id },
+      data,
+    });
   }
 
   async findUpcoming(now: Date): Promise<Event[]> {
