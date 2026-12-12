@@ -168,7 +168,8 @@ async function seedRealisticDemoData() {
       {
         eventCode: 'EVT-CSC-2026',
         name: 'Cybersecurity Conference',
-        description: 'Zero-trust architecture, AppSec threat modeling, and cloud incident response.',
+        description:
+          'Zero-trust architecture, AppSec threat modeling, and cloud incident response.',
         venue: 'JW Marriott Convention Centre, Pune',
         category: 'Technology',
         dateTime: futureDate(38, 4),
@@ -179,7 +180,8 @@ async function seedRealisticDemoData() {
       {
         eventCode: 'EVT-TCF-2026',
         name: 'Technology Career Fair',
-        description: 'Meet engineering teams, hiring managers, and developer advocates across India.',
+        description:
+          'Meet engineering teams, hiring managers, and developer advocates across India.',
         venue: 'HITEX Exhibition Center, Hyderabad',
         category: 'Conference',
         dateTime: futureDate(42, 4),
@@ -190,7 +192,8 @@ async function seedRealisticDemoData() {
       {
         eventCode: 'EVT-DPW-2026',
         name: 'Digital Photography Workshop',
-        description: 'Composition, street lighting, and RAW post-processing for visual storytellers.',
+        description:
+          'Composition, street lighting, and RAW post-processing for visual storytellers.',
         venue: 'India Habitat Centre, New Delhi',
         category: 'Workshops',
         dateTime: futureDate(45, 9),

@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EventItem } from '../types/api';
@@ -46,6 +45,35 @@ interface EventFormModalProps {
   onClose: () => void;
 }
 
+function getInitialValues(
+  mode: 'create' | 'edit',
+  initialEvent?: EventItem | null,
+): EventFormValues {
+  if (mode === 'edit' && initialEvent) {
+    return {
+      eventCode: initialEvent.eventCode,
+      name: initialEvent.name,
+      description: initialEvent.description,
+      venue: initialEvent.venue,
+      category: initialEvent.category,
+      dateTime: toDateTimeLocalInput(initialEvent.dateTime),
+      ticketPrice: initialEvent.ticketPrice,
+      totalSeats: initialEvent.totalSeats,
+    };
+  }
+
+  return {
+    eventCode: '',
+    name: '',
+    description: '',
+    venue: '',
+    category: 'Technology',
+    dateTime: '',
+    ticketPrice: 999,
+    totalSeats: 100,
+  };
+}
+
 export function EventFormModal({
   mode,
   initialEvent,
@@ -55,58 +83,43 @@ export function EventFormModal({
   onSubmit,
   onClose,
 }: EventFormModalProps) {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<EventFormValues>({
-    resolver: zodResolver(eventFormSchema),
-    defaultValues: {
-      eventCode: '',
-      name: '',
-      description: '',
-      venue: '',
-      category: 'Technology',
-      dateTime: '',
-      ticketPrice: 999,
-      totalSeats: 100,
-    },
-  });
-
-  useEffect(() => {
-    if (isOpen && mode === 'edit' && initialEvent) {
-      reset({
-        eventCode: initialEvent.eventCode,
-        name: initialEvent.name,
-        description: initialEvent.description,
-        venue: initialEvent.venue,
-        category: initialEvent.category,
-        dateTime: toDateTimeLocalInput(initialEvent.dateTime),
-        ticketPrice: initialEvent.ticketPrice,
-        totalSeats: initialEvent.totalSeats,
-      });
-    } else if (isOpen && mode === 'create') {
-      reset({
-        eventCode: '',
-        name: '',
-        description: '',
-        venue: '',
-        category: 'Technology',
-        dateTime: '',
-        ticketPrice: 999,
-        totalSeats: 100,
-      });
-    }
-  }, [isOpen, mode, initialEvent, reset]);
-
   if (!isOpen) {
     return null;
   }
 
   return (
+    <EventFormModalContent
+      key={mode === 'edit' ? `edit-${initialEvent?.id ?? 'none'}` : 'create'}
+      mode={mode}
+      initialEvent={initialEvent}
+      isPending={isPending}
+      serverError={serverError}
+      onSubmit={onSubmit}
+      onClose={onClose}
+    />
+  );
+}
+
+function EventFormModalContent({
+  mode,
+  initialEvent,
+  isPending,
+  serverError,
+  onSubmit,
+  onClose,
+}: Omit<EventFormModalProps, 'isOpen'>) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<EventFormValues>({
+    resolver: zodResolver(eventFormSchema),
+    defaultValues: getInitialValues(mode, initialEvent),
+  });
+
+  return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-form-modal-title"

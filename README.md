@@ -11,6 +11,7 @@ EventSphere is a production-ready, full-stack event ticket booking platform buil
 High-demand event ticketing platforms must preserve seat inventory accuracy even when multiple users compete for the last available seats or trigger simultaneous cancellations. Relying solely on frontend checks or non-transactional read-then-write updates leads to overselling, negative seat counts, double seat restoration on concurrent cancellations, and historical price corruption when event ticket prices change.
 
 **EventSphere** solves these challenges by enforcing:
+
 - **ACID PostgreSQL row-level locking (`SELECT ... FOR UPDATE`)** and conditional updates inside transactions.
 - **Database `CHECK` constraints** guaranteeing non-negative seats, bounded capacity, positive ticket quantities, and non-negative monetary values.
 - **Exact decimal arithmetic** (`Prisma.Decimal` on backend, integer-paise calculation on frontend) and immutable booking snapshots.
@@ -21,6 +22,7 @@ High-demand event ticketing platforms must preserve seat inventory accuracy even
 ## 2. Application Features
 
 ### Attendee (`USER`) Features
+
 - Secure registration and login with bcrypt password hashing and HS256 JWT authentication.
 - Browse upcoming non-deleted events sorted chronologically, including visible sold-out events.
 - Debounced search and multi-filter discovery by event name, venue, category, date range, and price range (₹ INR), with pagination.
@@ -29,6 +31,7 @@ High-demand event ticketing platforms must preserve seat inventory accuracy even
 - `My Bookings` history displaying both `CONFIRMED` and `CANCELLED` reservations, booking references, timestamps, and cancellation before event start time.
 
 ### Administrator (`ADMIN`) Features
+
 - Dedicated Admin Console sidebar (`Overview`, `Manage Events`, `Create Event`, `Explore Events`).
 - Real-time overview metrics (`Upcoming Events`, `Available Seats`, `Total Event Capacity`, `Sold-Out Events`, `Confirmed Bookings`, `Tickets Reserved`).
 - Create new events with unique normalized event codes (`EVT-...`).
@@ -40,12 +43,12 @@ High-demand event ticketing platforms must preserve seat inventory accuracy even
 
 ## 3. Technology Stack
 
-| Layer | Technologies |
-| --- | --- |
-| **Frontend** | React 18, TypeScript (strict), Vite 6, Tailwind CSS 3, React Router 6, TanStack Query 5, React Hook Form, Zod, Lucide React, Sonner |
-| **Backend** | Node.js 22 LTS, Express.js, TypeScript (strict), PostgreSQL 16, Prisma ORM 6, `jsonwebtoken`, `bcrypt`, Zod, Helmet, `express-rate-limit`, Pino, `swagger-ui-express` |
-| **Testing** | Vitest, Supertest, React Testing Library, Playwright (Desktop Chrome & Pixel 7 Mobile), V8 Coverage |
-| **DevOps** | Docker, Docker Compose, GitHub Actions CI, Render + Neon PostgreSQL deployment config |
+| Layer        | Technologies                                                                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend** | React 18, TypeScript (strict), Vite 6, Tailwind CSS 3, React Router 6, TanStack Query 5, React Hook Form, Zod, Lucide React, Sonner                                   |
+| **Backend**  | Node.js 22 LTS, Express.js, TypeScript (strict), PostgreSQL 16, Prisma ORM 6, `jsonwebtoken`, `bcrypt`, Zod, Helmet, `express-rate-limit`, Pino, `swagger-ui-express` |
+| **Testing**  | Vitest, Supertest, React Testing Library, Playwright (Desktop Chrome & Pixel 7 Mobile), V8 Coverage                                                                   |
+| **DevOps**   | Docker, Docker Compose, GitHub Actions CI, Render + Neon PostgreSQL deployment config                                                                                 |
 
 ---
 
@@ -188,6 +191,7 @@ cp .env.example .env
 ```
 
 Key variables:
+
 - `DATABASE_URL`: PostgreSQL development connection string (`localhost:5432/eventsphere_dev`)
 - `DIRECT_URL`: Direct PostgreSQL URL for Prisma migrations
 - `TEST_DATABASE_URL`: Isolated test PostgreSQL URL (`localhost:5433/eventsphere_test`)
@@ -219,19 +223,23 @@ npm run db:migrate:test --workspace=backend
 ### Starting the Application
 
 **Development mode (Vite frontend on `http://127.0.0.1:5173` + Express API on `http://127.0.0.1:5000`):**
+
 ```bash
 npm run dev
 ```
 
 **Production build & single-origin startup:**
+
 ```bash
 npm run build
 npm run start
 ```
+
 - Local Application URL: `http://localhost:5000` (or `http://localhost:5173` in dev)
 - Swagger UI Docs: `http://localhost:5000/api/docs`
 
 ### Local Demo Accounts (Seeded for Local Development Only)
+
 - **Demo User**: `user@eventsphere.local` / `DemoUser@123`
 - **Demo Admin**: `admin@eventsphere.local` / `DemoAdmin@123`
 
@@ -241,25 +249,25 @@ npm run start
 
 ## 8. REST API Endpoints
 
-| Method | Endpoint | Auth / Role | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | Liveness & PostgreSQL readiness check |
-| `GET` | `/api/docs` | Public (if enabled) | Swagger UI interactive OpenAPI documentation |
-| `POST` | `/api/auth/register` | Public | Register new `USER` account (rejects `ADMIN` role claims) |
-| `POST` | `/api/auth/login` | Public | Authenticate user & issue HS256 JWT |
-| `GET` | `/api/auth/me` | Authenticated | Return current authenticated user profile |
-| `POST` | `/api/events` | `ADMIN` | Create a new upcoming event |
-| `GET` | `/api/events` | Authenticated | List upcoming non-deleted events sorted by date |
-| `GET` | `/api/events/search` | Authenticated | Search/filter upcoming events (`name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`, `page`, `limit`) |
-| `GET` | `/api/events/:id` | Authenticated | Get active event details by UUID |
-| `PUT` | `/api/events/:id` | `ADMIN` | Update event details without overwriting seat availability |
-| `DELETE` | `/api/events/:id` | `ADMIN` | Soft-delete event (rejected with `409` if confirmed bookings exist) |
-| `POST` | `/api/events/:id/book` | Authenticated | Atomically reserve tickets for an upcoming event |
-| `POST` | `/api/events/:id/add-seats` | `ADMIN` | Atomically add seats to `totalSeats` and `seatsAvailable` |
-| `GET` | `/api/bookings/me` | Authenticated | List authenticated user's booking history |
-| `POST` | `/api/bookings/:id/cancel` | Authenticated (Owner) | Atomically cancel booking before event start & restore seats |
-| `GET` | `/api/admin/summary` | `ADMIN` | Real-time aggregate metrics for Admin Overview |
-| `GET` | `/api/admin/events` | `ADMIN` | All active events with confirmed booking counts |
+| Method   | Endpoint                    | Auth / Role           | Description                                                                                                                  |
+| -------- | --------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/health`               | Public                | Liveness & PostgreSQL readiness check                                                                                        |
+| `GET`    | `/api/docs`                 | Public (if enabled)   | Swagger UI interactive OpenAPI documentation                                                                                 |
+| `POST`   | `/api/auth/register`        | Public                | Register new `USER` account (rejects `ADMIN` role claims)                                                                    |
+| `POST`   | `/api/auth/login`           | Public                | Authenticate user & issue HS256 JWT                                                                                          |
+| `GET`    | `/api/auth/me`              | Authenticated         | Return current authenticated user profile                                                                                    |
+| `POST`   | `/api/events`               | `ADMIN`               | Create a new upcoming event                                                                                                  |
+| `GET`    | `/api/events`               | Authenticated         | List upcoming non-deleted events sorted by date                                                                              |
+| `GET`    | `/api/events/search`        | Authenticated         | Search/filter upcoming events (`name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`, `page`, `limit`) |
+| `GET`    | `/api/events/:id`           | Authenticated         | Get active event details by UUID                                                                                             |
+| `PUT`    | `/api/events/:id`           | `ADMIN`               | Update event details without overwriting seat availability                                                                   |
+| `DELETE` | `/api/events/:id`           | `ADMIN`               | Soft-delete event (rejected with `409` if confirmed bookings exist)                                                          |
+| `POST`   | `/api/events/:id/book`      | Authenticated         | Atomically reserve tickets for an upcoming event                                                                             |
+| `POST`   | `/api/events/:id/add-seats` | `ADMIN`               | Atomically add seats to `totalSeats` and `seatsAvailable`                                                                    |
+| `GET`    | `/api/bookings/me`          | Authenticated         | List authenticated user's booking history                                                                                    |
+| `POST`   | `/api/bookings/:id/cancel`  | Authenticated (Owner) | Atomically cancel booking before event start & restore seats                                                                 |
+| `GET`    | `/api/admin/summary`        | `ADMIN`               | Real-time aggregate metrics for Admin Overview                                                                               |
+| `GET`    | `/api/admin/events`         | `ADMIN`               | All active events with confirmed booking counts                                                                              |
 
 Import [`docs/EventSphere.postman_collection.json`](./docs/EventSphere.postman_collection.json) into Postman (`{{baseUrl}}` and `{{accessToken}}` variables included).
 
@@ -279,21 +287,21 @@ Import [`docs/EventSphere.postman_collection.json`](./docs/EventSphere.postman_c
 
 Every backend domain feature was built iteratively using **Red → Green → Refactor**:
 
-| Cycle | Red Commit | Green Commit | Refactor Commit |
-| --- | --- | --- | --- |
-| Cycle 1: Registration | `e4fde70` | `173a796` | _None needed_ |
-| Cycle 2: Login | `d973f65` | `604007f` | `c16e8eb` (`buildAuthResult`) |
-| Cycle 3: JWT & RBAC | `2d7e076` | `3b5c50c` | _None needed_ |
-| Cycle 4: Event Creation | `7cd0e4d` | `0524993` | _None needed_ |
-| Cycle 5: Upcoming Events | `6bd8245` | `4b54baa` | _None needed_ |
-| Cycle 6: Event Update | `5d0667d` | `cdd62e8` | `cb5ba33` (`FOR UPDATE` tx) |
-| Cycle 7: Event Deletion | `531fda0` | `fc9f4a8` | _None needed_ |
-| Cycle 8: Event Search | `f482c21` | `fe7aed1` | _None needed_ |
-| Cycle 9: Booking Logic | `a7b5a67` | `558ac5c` | _None needed_ |
-| Cycle 10: Booking Concurrency | `40a1ea2` | `40a1ea2` | `eeab1fe` (`runSerializableTransaction`) |
-| Cycle 11: My Bookings | `6673c56` | `92676df` | _None needed_ |
-| Cycle 12: Cancellation | `3acdcbe` | `8ec1020` | _None needed_ |
-| Cycle 13: Add Seats | `7b2ea08` | `96d687e` | _None needed_ |
+| Cycle                         | Red Commit | Green Commit | Refactor Commit                          |
+| ----------------------------- | ---------- | ------------ | ---------------------------------------- |
+| Cycle 1: Registration         | `e4fde70`  | `173a796`    | _None needed_                            |
+| Cycle 2: Login                | `d973f65`  | `604007f`    | `c16e8eb` (`buildAuthResult`)            |
+| Cycle 3: JWT & RBAC           | `2d7e076`  | `3b5c50c`    | _None needed_                            |
+| Cycle 4: Event Creation       | `7cd0e4d`  | `0524993`    | _None needed_                            |
+| Cycle 5: Upcoming Events      | `6bd8245`  | `4b54baa`    | _None needed_                            |
+| Cycle 6: Event Update         | `5d0667d`  | `cdd62e8`    | `cb5ba33` (`FOR UPDATE` tx)              |
+| Cycle 7: Event Deletion       | `531fda0`  | `fc9f4a8`    | _None needed_                            |
+| Cycle 8: Event Search         | `f482c21`  | `fe7aed1`    | _None needed_                            |
+| Cycle 9: Booking Logic        | `a7b5a67`  | `558ac5c`    | _None needed_                            |
+| Cycle 10: Booking Concurrency | `40a1ea2`  | `40a1ea2`    | `eeab1fe` (`runSerializableTransaction`) |
+| Cycle 11: My Bookings         | `6673c56`  | `92676df`    | _None needed_                            |
+| Cycle 12: Cancellation        | `3acdcbe`  | `8ec1020`    | _None needed_                            |
+| Cycle 13: Add Seats           | `7b2ea08`  | `96d687e`    | _None needed_                            |
 
 Full TDD evidence table is tracked in [`docs/DEVELOPMENT_STATUS.md`](./docs/DEVELOPMENT_STATUS.md).
 
@@ -320,13 +328,14 @@ Actual verified test and coverage results are recorded in [`docs/test-reports/TE
 
 - **GitHub Actions CI**: [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on push/PR to `main` with an isolated PostgreSQL 16 service, Prisma generation & test migrations, lint, format check, typecheck, unit/integration/coverage tests, production build, Playwright E2E suite, and artifact uploads.
 - **Docker**: Multi-stage [`Dockerfile`](./Dockerfile) builds `frontend/dist` and `backend/dist`, serves both on `0.0.0.0:${PORT}` as non-root `node` user, and monitors `/api/health`.
-- **Deployment**: Prepared for Render Web Service (Docker runtime) + Neon PostgreSQL. See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md). *(External Render/Neon accounts are not provisioned in this local workspace; manual steps are documented in `docs/DEPLOYMENT.md`.)*
+- **Deployment**: Prepared for Render Web Service (Docker runtime) + Neon PostgreSQL. See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md). _(External Render/Neon accounts are not provisioned in this local workspace; manual steps are documented in `docs/DEPLOYMENT.md`.)_
 
 ---
 
 ## 13. Application Screenshots
 
 Genuine screenshots captured from the running EventSphere application are stored in [`docs/screenshots/`](./docs/screenshots/):
+
 - `01-login.png` — Login view
 - `02-register.png` — Registration view
 - `03-events-dashboard.png` — Upcoming events dashboard (INR pricing & category artwork)
@@ -359,7 +368,7 @@ Genuine screenshots captured from the running EventSphere application are stored
 - **How AI Suggestions Were Verified**:
   - Every backend requirement was verified by executing Red tests first (confirming expected failures against real PostgreSQL), implementing minimal code to pass Green, checking concurrency with simultaneous Supertest requests against PostgreSQL `eventsphere_test`, and verifying linting, Prettier formatting, TypeScript strict typechecking, V8 coverage reports, production builds, Playwright E2E tests, and live browser screenshots.
 - **Advantages and Limitations of AI Assistance**:
-  - *Advantages*: Rapidly established consistent TypeScript strictness, thorough edge-case test coverage (such as simultaneous seat contention and double-cancellation guards), and cohesive full-stack integration.
-  - *Limitations*: Local environment constraints (Windows sandbox TCP restrictions, Docker Desktop daemon startup, and dependency audit tradeoffs) required iterative investigation, root-cause fixes, and careful verification of generated test expectations against real runtime behavior.
+  - _Advantages_: Rapidly established consistent TypeScript strictness, thorough edge-case test coverage (such as simultaneous seat contention and double-cancellation guards), and cohesive full-stack integration.
+  - _Limitations_: Local environment constraints (Windows sandbox TCP restrictions, Docker Desktop daemon startup, and dependency audit tradeoffs) required iterative investigation, root-cause fixes, and careful verification of generated test expectations against real runtime behavior.
 - **Applicant Reflection & Manual Contributions**:
-  - *(To be reviewed and completed by the applicant before final submission: describe your personal review of the codebase, manual verification steps performed, any manual edits or refinements made, and key takeaways from practicing Red-Green-Refactor TDD.)*
+  - _(To be reviewed and completed by the applicant before final submission: describe your personal review of the codebase, manual verification steps performed, any manual edits or refinements made, and key takeaways from practicing Red-Green-Refactor TDD.)_
