@@ -134,15 +134,15 @@ export function AdminEventsPage() {
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Code</th>
-                  <th className="px-4 py-3">Event</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Venue</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Capacity</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-2.5 py-3">Code</th>
+                  <th className="px-2.5 py-3">Event</th>
+                  <th className="px-2.5 py-3">Category</th>
+                  <th className="px-2.5 py-3">Venue</th>
+                  <th className="px-2.5 py-3">Date</th>
+                  <th className="px-2.5 py-3">Price</th>
+                  <th className="px-2.5 py-3">Capacity</th>
+                  <th className="px-2.5 py-3">Status</th>
+                  <th className="px-2.5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -158,33 +158,37 @@ export function AdminEventsPage() {
 
                   return (
                     <tr key={event.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-mono text-xs font-medium text-slate-600 whitespace-nowrap">
+                      <td className="px-2.5 py-3 font-mono text-xs font-medium text-slate-600 whitespace-nowrap">
                         {event.eventCode}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-slate-900">{event.name}</td>
-                      <td className="px-4 py-3 text-slate-600">{event.category}</td>
-                      <td className="px-4 py-3 text-slate-600 max-w-[180px] truncate">
+                      <td className="px-2.5 py-3 font-semibold text-slate-900 max-w-[145px] truncate">
+                        {event.name}
+                      </td>
+                      <td className="px-2.5 py-3 text-slate-600 whitespace-nowrap">
+                        {event.category}
+                      </td>
+                      <td className="px-2.5 py-3 text-slate-600 max-w-[110px] truncate">
                         {event.venue}
                       </td>
-                      <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
+                      <td className="px-2.5 py-3 text-slate-600 whitespace-nowrap">
                         {formatShortDate(event.dateTime)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">
+                      <td className="px-2.5 py-3 font-medium text-slate-900 whitespace-nowrap">
                         {formatINR(event.ticketPrice)}
                       </td>
-                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                      <td className="px-2.5 py-3 text-slate-700 whitespace-nowrap">
                         <span className="font-semibold">{event.seatsAvailable}</span> /{' '}
                         {event.totalSeats}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-2.5 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusClass}`}
+                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass}`}
                         >
                           {statusLabel}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="px-2.5 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => {
@@ -192,7 +196,7 @@ export function AdminEventsPage() {
                               setEditingEvent(event);
                             }}
                             aria-label={`Edit ${event.name}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                           >
                             <Edit2 className="h-3.5 w-3.5" />
                             Edit
@@ -204,7 +208,7 @@ export function AdminEventsPage() {
                               setAddingSeatsEvent(event);
                             }}
                             aria-label={`Add seats to ${event.name}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
                           >
                             <PlusCircle className="h-3.5 w-3.5" />
                             Seats
@@ -216,7 +220,7 @@ export function AdminEventsPage() {
                               setDeletingEvent(event);
                             }}
                             aria-label={`Delete ${event.name}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Delete
