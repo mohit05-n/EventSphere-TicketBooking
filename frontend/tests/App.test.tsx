@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 
 describe('App', () => {
-  it('renders EventSphere branding and tagline', () => {
+  it('redirects unauthenticated root visits to EventSphere sign-in page', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /eventsphere/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /sign in to eventsphere/i })).toBeInTheDocument();
     expect(screen.getByText(/discover\. book\. experience\./i)).toBeInTheDocument();
   });
 });

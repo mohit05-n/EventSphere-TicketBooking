@@ -11,9 +11,9 @@ Last Updated: 2026-12-12
 - [x] **Phase 4**: Search and filtering (TDD Cycle 8) (verified)
 - [x] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10) (verified)
 - [x] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13) (verified)
-- [ ] **Phase 7**: Professional frontend design (in progress)
-- [ ] **Phase 8**: Admin dashboard
-- [ ] **Phase 9**: Frontend and end-to-end testing (Playwright + RTL + coverage)
+- [x] **Phase 7**: Professional frontend design (verified)
+- [x] **Phase 8**: Admin dashboard (verified)
+- [ ] **Phase 9**: Frontend and end-to-end testing (Playwright + RTL + coverage) (in progress — 19/19 RTL tests & 87.86% line coverage; Playwright E2E next)
 - [ ] **Phase 10**: Security, reliability and clean code audit
 - [ ] **Phase 11**: Swagger / OpenAPI documentation and Postman collection
 - [ ] **Phase 12**: Docker and CI/CD
