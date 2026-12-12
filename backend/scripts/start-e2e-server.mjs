@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PrismaClient, UserRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
@@ -115,8 +115,8 @@ async function main() {
 
   await seedE2EFixtures();
 
-  const { createApp } = await import(`file://${distAppPath}`);
-  const { checkDatabaseReadiness } = await import(`file://${distPrismaPath}`);
+  const { createApp } = await import(pathToFileURL(distAppPath).href);
+  const { checkDatabaseReadiness } = await import(pathToFileURL(distPrismaPath).href);
   const frontendDistDir = path.resolve(rootDir, 'frontend/dist');
 
   const app = createApp({

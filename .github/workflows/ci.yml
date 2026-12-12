@@ -36,10 +36,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js LTS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: 'npm'
@@ -65,14 +65,17 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+      - name: Build frontend and backend
+        run: npm run build
+
+      - name: Verify production build SPA fallback and static assets
+        run: node backend/scripts/verify-prod-build.mjs
+
       - name: Run integration tests
         run: npm run test:integration
 
       - name: Generate test coverage reports
         run: npm run test:coverage
-
-      - name: Build frontend and backend
-        run: npm run build
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
@@ -82,7 +85,7 @@ jobs:
 
       - name: Upload test and coverage artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: eventsphere-test-artifacts
           path: |

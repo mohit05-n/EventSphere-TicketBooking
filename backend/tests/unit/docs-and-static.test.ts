@@ -1,9 +1,30 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app';
 
 describe('OpenAPI docs and static SPA serving', () => {
+  let tempStaticDir: string;
+
+  beforeAll(() => {
+    tempStaticDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eventsphere-spa-unit-'));
+    fs.mkdirSync(path.join(tempStaticDir, 'assets'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tempStaticDir, 'index.html'),
+      '<!doctype html><html><body><div id="root"></div></body></html>',
+      'utf8',
+    );
+    fs.writeFileSync(path.join(tempStaticDir, 'assets', 'health.txt'), 'ok', 'utf8');
+  });
+
+  afterAll(() => {
+    if (tempStaticDir) {
+      fs.rmSync(tempStaticDir, { recursive: true, force: true });
+    }
+  });
+
   it('exposes /api/docs.json and /api/docs Swagger UI', async () => {
     const app = createApp();
 
@@ -20,9 +41,12 @@ describe('OpenAPI docs and static SPA serving', () => {
     expect(uiRes.text).toContain('id="swagger-ui"');
   });
 
-  it('serves built frontend SPA fallback for non-API routes without intercepting /api 404s', async () => {
-    const frontendDistDir = path.resolve(process.cwd(), '../frontend/dist');
-    const app = createApp({ serveStatic: true, frontendDistDir });
+  it('serves static assets and SPA fallback for non-API routes without intercepting /api 404s', async () => {
+    const app = createApp({ serveStatic: true, frontendDistDir: tempStaticDir });
+
+    const assetRes = await request(app).get('/assets/health.txt');
+    expect(assetRes.status).toBe(200);
+    expect(assetRes.text).toBe('ok');
 
     const spaRes = await request(app).get('/events');
     expect(spaRes.status).toBe(200);
