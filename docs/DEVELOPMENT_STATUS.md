@@ -13,15 +13,15 @@ Last Updated: 2026-12-12
 - [x] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13) (verified)
 - [x] **Phase 7**: Professional frontend design (verified)
 - [x] **Phase 8**: Admin dashboard (verified)
-- [ ] **Phase 9**: Frontend and end-to-end testing (Playwright + RTL + coverage) (in progress — 19/19 RTL tests & 87.86% line coverage; Playwright E2E next)
-- [ ] **Phase 10**: Security, reliability and clean code audit
-- [ ] **Phase 11**: Swagger / OpenAPI documentation and Postman collection
-- [ ] **Phase 12**: Docker and CI/CD
-- [ ] **Phase 13**: Application deployment preparation (`docs/DEPLOYMENT.md`)
-- [ ] **Phase 14**: Realistic demo data seed (12+ events in INR)
-- [ ] **Phase 15**: Comprehensive README, prompts guide, test reports & screenshots
-- [ ] **Phase 16**: Final clean-environment verification
-- [ ] **Phase 17**: Final delivery report & `docs/INTERVIEW_GUIDE.md`
+- [x] **Phase 9**: Frontend and end-to-end testing (Playwright + RTL + coverage) (verified — 19/19 RTL tests, 4/4 Playwright E2E desktop + mobile, 95.02% backend / 82.21% frontend lines)
+- [x] **Phase 10**: Security, reliability and clean code audit (verified — `bcrypt@^6.0.0`, Helmet, CORS, rate limits, graceful shutdown, centralized error handling)
+- [x] **Phase 11**: Swagger / OpenAPI documentation and Postman collection (verified — `/api/docs`, `/api/docs.json`, `docs/EventSphere.postman_collection.json`)
+- [x] **Phase 12**: Docker and CI/CD (verified — multi-stage `Dockerfile` built & smoke-tested; `.github/workflows/ci.yml` configured)
+- [x] **Phase 13**: Application deployment preparation (`docs/DEPLOYMENT.md`) (verified — Neon + Render instructions ready; external account provisioning remains manual)
+- [x] **Phase 14**: Realistic demo data seed (12+ events in INR) (verified — idempotent seed of 12 events & local demo accounts)
+- [x] **Phase 15**: Comprehensive README, prompts guide, test reports & screenshots (verified — 11 real UI screenshots, `TEST_REPORT.md`, `README.md` with `## My AI Usage`; manual session chat export & reflection note remain for user)
+- [x] **Phase 16**: Final clean-environment verification (verified — lint, format, typecheck, build, 76 backend tests, 19 frontend tests, 4 E2E tests, Docker build & container probe passed)
+- [x] **Phase 17**: Final delivery report & `docs/INTERVIEW_GUIDE.md` (verified)
 
 ## TDD Evidence Table
 
@@ -43,9 +43,15 @@ Last Updated: 2026-12-12
 
 ## Active Blockers & Notes
 
-- None. Docker Desktop is running with healthy `eventsphere-postgres-dev` (port 5432) and `eventsphere-postgres-test` (port 5433) containers.
+- Local engineering & verification scope is complete (Phases 0–17).
+- External/manual submission actions remaining for the applicant:
+  1. Push the Git repository to GitHub (and add `.github/workflows/ci.yml` live check observation).
+  2. Provision Neon PostgreSQL + Render Web Service per `docs/DEPLOYMENT.md` (run production migrations, `db:bootstrap-admin`, and optionally `db:seed`).
+  3. Export genuine AI conversation histories into `prompts/` (only the authentic ChatGPT / Antigravity session exports).
+  4. Complete personal reflection & manual review notes under `## My AI Usage` in `README.md`.
 
-## Remaining Work
+## Summary Verification Counts
 
-- Phase 7 & 8: Build the EventSphere React frontend (Login, Register, Events Dashboard, Event Details, Booking Modal, My Bookings, Admin Dashboard & Event Management, Not Found) with React Testing Library tests.
-- Phase 9–17: E2E Playwright tests, security/clean code audit, OpenAPI/Swagger + Postman collection, Docker & CI/CD, deployment docs, test reports, screenshots, and Interview Guide.
+- **Backend tests**: 19 files, 76 tests passed (11 unit + 65 integration) — 95.02% line coverage, 85.92% branch coverage.
+- **Frontend tests**: 8 files, 19 tests passed (RTL) — 82.21% line coverage, 79.20% branch coverage.
+- **Playwright E2E tests**: 4 passed across Desktop Chrome and Mobile Chrome (`docs/test-reports/e2e-results.json`).
