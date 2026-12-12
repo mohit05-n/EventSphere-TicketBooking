@@ -22,4 +22,14 @@ export class EventRepository {
   async create(data: CreateEventRecordData): Promise<Event> {
     return prisma.event.create({ data });
   }
+
+  async findUpcoming(now: Date): Promise<Event[]> {
+    return prisma.event.findMany({
+      where: {
+        deletedAt: null,
+        dateTime: { gt: now },
+      },
+      orderBy: { dateTime: 'asc' },
+    });
+  }
 }
