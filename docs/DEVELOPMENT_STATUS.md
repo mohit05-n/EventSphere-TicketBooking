@@ -32,6 +32,7 @@ Last Updated: 2026-12-12
 | Cycle 3: JWT & RBAC (`GET /api/auth/me`, `GET /api/admin/summary`) | 8 integration tests (`auth-rbac.test.ts`) | 404 Not Found before middleware & routes implemented | 8/8 failed with 404 in Red; 8/8 passed in Green (no refactor needed) | `2d7e076` | `3b5c50c` | _None needed_ | Passed |
 | Cycle 4: Event Creation (`POST /api/events`) | 5 integration tests (`events-create.test.ts`) | 404 Not Found before route implemented | 5/5 failed with 404 in Red; 5/5 passed in Green (no refactor needed) | `7cd0e4d` | `0524993` | _None needed_ | Passed |
 | Cycle 5: Upcoming Events (`GET /api/events`) | 2 integration tests (`events-list.test.ts`) | 404 Not Found before route implemented | 2/2 failed with 404 in Red; 2/2 passed in Green (no refactor needed) | `6bd8245` | `4b54baa` | _None needed_ | Passed |
+| Cycle 6: Event Update (`PUT /api/events/:id`) | 6 integration tests (`events-update.test.ts`) | 404 Not Found before route implemented | 6/6 failed with 404 in Red; 6/6 passed in Green; refactored to `FOR UPDATE` tx | `5d0667d` | `cdd62e8` | `cb5ba33` | Passed |
 
 ## Active Blockers & Notes
 
