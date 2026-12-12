@@ -1,10 +1,13 @@
 import { Prisma, User, UserRole } from '@prisma/client';
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, UnauthorizedError } from '../errors/AppError';
 import { UserRepository } from '../repositories/user.repository';
 import { signAccessToken } from '../utils/jwt';
 import { normalizeEmail } from '../utils/normalization';
-import { hashPassword } from '../utils/password';
-import { RegisterInput } from '../validators/auth.validator';
+import { hashPassword, verifyPassword } from '../utils/password';
+import { LoginInput, RegisterInput } from '../validators/auth.validator';
+
+// Precomputed dummy bcrypt hash so missing-user login checks spend comparable CPU time
+const DUMMY_PASSWORD_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8hN6P8P8b5e8f8K9z5b7F5R2xW2J2q';
 
 export interface SafeUserDto {
   id: string;
@@ -68,5 +71,30 @@ export class AuthService {
       }
       throw err;
     }
+  }
+
+  async login(input: LoginInput): Promise<AuthResult> {
+    const email = normalizeEmail(input.email);
+    const user = await this.userRepository.findByEmail(email);
+
+    const passwordMatches = await verifyPassword(
+      input.password,
+      user ? user.passwordHash : DUMMY_PASSWORD_HASH,
+    );
+
+    if (!user || !passwordMatches) {
+      throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
+    }
+
+    const token = signAccessToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    });
+
+    return {
+      user: toSafeUser(user),
+      token,
+    };
   }
 }
