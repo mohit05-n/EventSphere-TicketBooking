@@ -5,8 +5,8 @@ Last Updated: 2026-12-12
 ## Phase Checklist
 
 - [x] **Phase 0**: Workspace and infrastructure setup (verified)
-- [ ] **Phase 1**: Database architecture (PostgreSQL + Prisma + migrations + seed) (next)
-- [ ] **Phase 2**: Authentication and authorization (TDD Cycles 1–3)
+- [x] **Phase 1**: Database architecture (PostgreSQL + Prisma + migrations + seed) (verified)
+- [ ] **Phase 2**: Authentication and authorization (TDD Cycles 1–3) (in progress)
 - [ ] **Phase 3**: Event management (TDD Cycles 4–7)
 - [ ] **Phase 4**: Search and filtering (TDD Cycle 8)
 - [ ] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10)
@@ -35,4 +35,4 @@ Last Updated: 2026-12-12
 
 ## Remaining Work
 
-- Phase 1: Design Prisma schema (`User`, `Event`, `Booking`), apply PostgreSQL migrations with check constraints, and create guarded test DB helpers & idempotent seed script.
+- Phase 2: Execute strict Red-Green-Refactor TDD cycles for Registration (Cycle 1), Login (Cycle 2), and JWT + RBAC middleware (Cycle 3).

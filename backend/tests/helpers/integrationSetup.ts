@@ -17,3 +17,4 @@ if (!testDbUrl.includes('test')) {
 }
 
 process.env.DATABASE_URL = testDbUrl;
+process.env.DIRECT_URL = testDbUrl;
