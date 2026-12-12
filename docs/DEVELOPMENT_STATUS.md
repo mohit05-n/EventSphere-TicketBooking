@@ -37,6 +37,7 @@ Last Updated: 2026-12-12
 | Cycle 8: Event Search (`GET /api/events/search`) | 4 integration tests (`events-search.test.ts`) | 404 Not Found before route implemented | 4/4 failed with 404 in Red; 4/4 passed in Green (no refactor needed) | `f482c21` | `fe7aed1` | _None needed_ | Passed |
 | Cycle 9: Booking Logic (`POST /api/events/:id/book`) | 7 integration tests (`bookings-create.test.ts`) | 404 Not Found before route implemented | 6/7 failed with 404 in Red; 7/7 passed in Green (no refactor needed) | `a7b5a67` | `558ac5c` | _None needed_ | Passed |
 | Cycle 10: Booking Concurrency (`POST /api/events/:id/book`) | 3 integration tests (`bookings-concurrency.test.ts`) + 2 unit tests (`transaction.test.ts`) | Verified atomic row locking & rollback on real PostgreSQL + bounded retry | 3/3 concurrency & rollback + 2/2 retry tests passed | `40a1ea2` | `40a1ea2` | `eeab1fe` | Passed |
+| Cycle 11: My Bookings (`GET /api/bookings/me`) | 2 integration tests (`bookings-me.test.ts`) | 404 Not Found before route implemented | 2/2 failed with 404 in Red; 2/2 passed in Green (no refactor needed) | `6673c56` | `92676df` | _None needed_ | Passed |
 
 ## Active Blockers & Notes
 
