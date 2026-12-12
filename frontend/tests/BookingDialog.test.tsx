@@ -12,7 +12,11 @@ describe('BookingDialog', () => {
 
   it('updates ticket quantity controls, computes exact INR total, and confirms booking', async () => {
     const user = userEvent.setup();
-    const event = makeEvent({ ticketPrice: 499.99, seatsAvailable: 4 });
+    const event = makeEvent({
+      ticketPrice: 499.99,
+      seatsAvailable: 4,
+      imageUrl: '/images/events/cloud-engineering-summit.webp',
+    });
 
     const bookSpy = vi.spyOn(bookingsApi, 'book').mockResolvedValueOnce({
       booking: {
@@ -36,6 +40,10 @@ describe('BookingDialog', () => {
 
     const onClose = vi.fn();
     renderWithProviders(<BookingDialog event={event} onClose={onClose} />);
+
+    expect(
+      screen.getByRole('img', { name: /Cloud Engineering Summit \(Technology\)/i }),
+    ).toHaveAttribute('src', '/images/events/cloud-engineering-summit.webp');
 
     const incBtn = screen.getByRole('button', { name: /increase ticket quantity/i });
     const decBtn = screen.getByRole('button', { name: /decrease ticket quantity/i });

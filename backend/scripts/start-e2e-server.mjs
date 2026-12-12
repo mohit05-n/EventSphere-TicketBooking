@@ -64,6 +64,7 @@ async function seedE2EFixtures() {
         ticketPrice: '2000.00',
         totalSeats: 20,
         seatsAvailable: 20,
+        imageUrl: '/images/events/cloud-engineering-summit.webp',
       },
       {
         eventCode: 'EVT-E2E-MUSIC',
@@ -75,6 +76,7 @@ async function seedE2EFixtures() {
         ticketPrice: '1500.00',
         totalSeats: 50,
         seatsAvailable: 50,
+        imageUrl: '/images/events/live-music-festival.webp',
       },
       {
         eventCode: 'EVT-E2E-CONF',
@@ -86,6 +88,7 @@ async function seedE2EFixtures() {
         ticketPrice: '1200.00',
         totalSeats: 30,
         seatsAvailable: 30,
+        imageUrl: '/images/events/javascript-developers-conference.webp',
       },
       {
         eventCode: 'EVT-E2E-FULL',
@@ -97,6 +100,7 @@ async function seedE2EFixtures() {
         ticketPrice: '999.00',
         totalSeats: 100,
         seatsAvailable: 0,
+        imageUrl: '/images/events/national-football-championship.webp',
       },
     ],
   });

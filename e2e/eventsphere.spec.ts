@@ -32,10 +32,32 @@ test.describe('EventSphere End-to-End Assessment Flows', () => {
     await page.getByLabel(/^password$/i).fill(userPassword);
     await page.getByRole('button', { name: /sign in/i }).click();
 
-    // 2. Browse upcoming events
+    // 2. Browse upcoming events and verify every event photo loads without broken images
     await expect(page.getByText('Cloud Engineering Summit')).toBeVisible();
     await expect(page.getByText('Live Music Festival')).toBeVisible();
     await expect(page.getByText('National Football Championship')).toBeVisible();
+
+    const eventImages = page.locator('article img');
+    const imageCount = await eventImages.count();
+    expect(imageCount).toBeGreaterThanOrEqual(4);
+    const loadedSources = await eventImages.evaluateAll((imgs) =>
+      imgs.map((node) => {
+        const img = node as HTMLImageElement;
+        return {
+          src: img.getAttribute('src') || '',
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+          alt: img.getAttribute('alt') || '',
+        };
+      }),
+    );
+    for (const item of loadedSources) {
+      expect(item.complete).toBe(true);
+      expect(item.naturalWidth).toBeGreaterThan(0);
+      expect(item.alt.length).toBeGreaterThan(5);
+    }
+    const uniqueSrcs = new Set(loadedSources.map((i) => i.src));
+    expect(uniqueSrcs.size).toBe(loadedSources.length);
 
     // 17. Verify normal user cannot see Admin Dashboard or access /admin or admin API
     if (isMobile) {

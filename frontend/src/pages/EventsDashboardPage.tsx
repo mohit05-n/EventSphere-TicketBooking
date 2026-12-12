@@ -321,9 +321,16 @@ export function EventsDashboardPage() {
               return (
                 <article
                   key={event.id}
-                  className="flex flex-col rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden"
+                  className="group flex flex-col rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden"
                 >
-                  <CategoryArtwork category={event.category} eventCode={event.eventCode} />
+                  <CategoryArtwork
+                    category={event.category}
+                    eventCode={event.eventCode}
+                    imageUrl={event.imageUrl}
+                    eventName={event.name}
+                    venue={event.venue}
+                    zoomOnHover
+                  />
 
                   <div className="flex-1 p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-2.5">

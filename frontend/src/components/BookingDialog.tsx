@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Calendar, CheckCircle2, MapPin, Minus, Plus, Ticket, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { CategoryArtwork } from './CategoryArtwork';
 import { ApiError } from '../services/apiClient';
 import { bookingsApi } from '../services/bookingsApi';
 import { BookingItem, EventItem } from '../types/api';
@@ -132,7 +133,15 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
             </button>
           </div>
         ) : (
-          <div className="p-6 space-y-5">
+          <div className="p-6 space-y-4">
+            <CategoryArtwork
+              category={event.category}
+              eventCode={event.eventCode}
+              imageUrl={event.imageUrl}
+              eventName={event.name}
+              venue={event.venue}
+              className="h-28 rounded-xl"
+            />
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-slate-900">{event.name}</h3>

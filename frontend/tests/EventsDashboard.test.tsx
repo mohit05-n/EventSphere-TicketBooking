@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventsDashboardPage } from '../src/pages/EventsDashboardPage';
@@ -50,6 +50,46 @@ describe('EventsDashboardPage', () => {
     expect(bookButtons[1]).toHaveTextContent('Sold Out');
     expect(bookButtons[2]).toBeDisabled();
     expect(bookButtons[2]).toHaveTextContent('Event Started');
+  });
+
+  it('renders event-specific photography, falls back by category on broken images, and has descriptive alt text', async () => {
+    const customEvent = makeEvent({
+      id: 'e-img-1',
+      eventCode: 'EVT-CUSTOM-1',
+      name: 'Cloud Architecture Forum',
+      venue: 'BIEC, Bengaluru',
+      category: 'Technology',
+      imageUrl: '/images/events/cloud-engineering-summit.webp',
+    });
+    const fallbackOnlyEvent = makeEvent({
+      id: 'e-img-2',
+      eventCode: 'EVT-UNMAPPED-2',
+      name: 'Indie Acoustic Night',
+      venue: 'Prithvi Stage, Mumbai',
+      category: 'Music',
+      imageUrl: null,
+    });
+
+    vi.spyOn(eventsApi, 'search').mockResolvedValueOnce({
+      events: [customEvent, fallbackOnlyEvent],
+      pagination: { page: 1, limit: 9, total: 2, totalPages: 1 },
+    });
+
+    renderWithProviders(<EventsDashboardPage />);
+
+    const firstImg = await screen.findByRole('img', {
+      name: /Cloud Architecture Forum \(Technology\) at BIEC, Bengaluru/i,
+    });
+    expect(firstImg).toHaveAttribute('src', '/images/events/cloud-engineering-summit.webp');
+
+    const musicImg = screen.getByRole('img', {
+      name: /Indie Acoustic Night \(Music\) at Prithvi Stage, Mumbai/i,
+    });
+    expect(musicImg).toHaveAttribute('src', '/images/events/fallback-music.webp');
+
+    // Simulate broken custom image and verify category fallback activates
+    fireEvent.error(firstImg);
+    expect(firstImg).toHaveAttribute('src', '/images/events/fallback-technology.webp');
   });
 
   it('filters by category and search keyword and handles empty & error states', async () => {

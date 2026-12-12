@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EventItem } from '../types/api';
 import { SELECTABLE_CATEGORIES } from '../utils/categories';
+import { optionalImageUrlSchema } from '../utils/eventImages';
 import { toDateTimeLocalInput } from '../utils/format';
 
 const eventFormSchema = z.object({
@@ -31,9 +32,12 @@ const eventFormSchema = z.object({
     .int('Total seats must be a whole number')
     .positive('Total seats must be greater than zero')
     .max(100000),
+  imageUrl: optionalImageUrlSchema,
 });
 
-export type EventFormValues = z.infer<typeof eventFormSchema>;
+export type EventFormValues = Omit<z.infer<typeof eventFormSchema>, 'imageUrl'> & {
+  imageUrl?: string | null;
+};
 
 interface EventFormModalProps {
   mode: 'create' | 'edit';
@@ -59,6 +63,7 @@ function getInitialValues(
       dateTime: toDateTimeLocalInput(initialEvent.dateTime),
       ticketPrice: initialEvent.ticketPrice,
       totalSeats: initialEvent.totalSeats,
+      imageUrl: initialEvent.imageUrl ?? '',
     };
   }
 
@@ -71,6 +76,7 @@ function getInitialValues(
     dateTime: '',
     ticketPrice: 999,
     totalSeats: 100,
+    imageUrl: '',
   };
 }
 
@@ -139,7 +145,15 @@ function EventFormModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
+        <form
+          onSubmit={handleSubmit((values) =>
+            onSubmit({
+              ...values,
+              imageUrl: values.imageUrl?.trim() ? values.imageUrl.trim() : null,
+            }),
+          )}
+          className="p-6 space-y-4"
+        >
           {serverError && (
             <div
               role="alert"
@@ -273,6 +287,22 @@ function EventFormModalContent({
                 <p className="mt-1 text-xs text-rose-600">{errors.dateTime.message}</p>
               )}
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="modal-imageUrl" className="block text-sm font-medium text-slate-700">
+              Event Photograph URL <span className="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <input
+              id="modal-imageUrl"
+              type="text"
+              placeholder="/images/events/cloud-engineering-summit.webp or https://..."
+              {...register('imageUrl')}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+            {errors.imageUrl && (
+              <p className="mt-1 text-xs text-rose-600">{errors.imageUrl.message}</p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">

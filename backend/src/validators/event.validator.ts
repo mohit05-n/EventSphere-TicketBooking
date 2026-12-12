@@ -25,6 +25,28 @@ const ticketPriceSchema = z
     },
   );
 
+const imageUrlSchema = z
+  .union([z.string().trim().max(500), z.null()])
+  .optional()
+  .transform((val) => (val === '' ? null : val))
+  .refine(
+    (val) => {
+      if (val === undefined || val === null) {
+        return true;
+      }
+      if (val.startsWith('/images/')) {
+        return !val.includes('..') && /^\/images\/[A-Za-z0-9/_.-]+$/.test(val);
+      }
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Image URL must be an https/http URL or local /images/... asset path' },
+  );
+
 export const createEventSchema = z.object({
   eventCode: z
     .string({ required_error: 'Event code is required' })
@@ -65,7 +87,7 @@ export const createEventSchema = z.object({
     .int('Total seats must be a whole number')
     .positive('Total seats must be greater than zero')
     .max(100000, 'Total seats cannot exceed 100,000'),
-  imageUrl: z.string().trim().url('Invalid image URL').max(500).optional().nullable(),
+  imageUrl: imageUrlSchema,
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;

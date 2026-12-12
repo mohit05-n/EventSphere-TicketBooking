@@ -62,7 +62,14 @@ export function EventDetailsPage() {
       </Link>
 
       <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-        <CategoryArtwork category={event.category} eventCode={event.eventCode} className="h-48" />
+        <CategoryArtwork
+          category={event.category}
+          eventCode={event.eventCode}
+          imageUrl={event.imageUrl}
+          eventName={event.name}
+          venue={event.venue}
+          className="h-52 sm:h-64"
+        />
 
         <div className="p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">

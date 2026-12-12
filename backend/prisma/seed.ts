@@ -27,6 +27,7 @@ interface DemoEventSeed {
   ticketPrice: string;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl: string;
 }
 
 const DEMO_EVENTS: DemoEventSeed[] = [
@@ -42,6 +43,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '2499.00',
     totalSeats: 300,
     seatsAvailable: 142,
+    imageUrl: '/images/events/cloud-engineering-summit.webp',
   },
   {
     eventCode: 'EVT-JSD-2026',
@@ -55,6 +57,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '1799.00',
     totalSeats: 250,
     seatsAvailable: 88,
+    imageUrl: '/images/events/javascript-developers-conference.webp',
   },
   {
     eventCode: 'EVT-SFM-2026',
@@ -68,6 +71,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '799.00',
     totalSeats: 120,
     seatsAvailable: 14,
+    imageUrl: '/images/events/startup-founders-meetup.webp',
   },
   {
     eventCode: 'EVT-LMF-2026',
@@ -81,6 +85,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '1499.00',
     totalSeats: 500,
     seatsAvailable: 215,
+    imageUrl: '/images/events/live-music-festival.webp',
   },
   {
     eventCode: 'EVT-AIML-2026',
@@ -94,6 +99,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '2999.00',
     totalSeats: 80,
     seatsAvailable: 9,
+    imageUrl: '/images/events/ai-machine-learning-workshop.webp',
   },
   {
     eventCode: 'EVT-NFC-2026',
@@ -107,6 +113,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '999.00',
     totalSeats: 600,
     seatsAvailable: 0,
+    imageUrl: '/images/events/national-football-championship.webp',
   },
   {
     eventCode: 'EVT-TPA-2026',
@@ -120,6 +127,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '650.00',
     totalSeats: 180,
     seatsAvailable: 64,
+    imageUrl: '/images/events/theatre-performing-arts.webp',
   },
   {
     eventCode: 'EVT-DOB-2026',
@@ -133,6 +141,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '1999.00',
     totalSeats: 100,
     seatsAvailable: 47,
+    imageUrl: '/images/events/devops-automation-bootcamp.webp',
   },
   {
     eventCode: 'EVT-DIE-2026',
@@ -146,6 +155,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '1299.00',
     totalSeats: 220,
     seatsAvailable: 175,
+    imageUrl: '/images/events/design-innovation-expo.webp',
   },
   {
     eventCode: 'EVT-CSC-2026',
@@ -159,6 +169,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '2199.00',
     totalSeats: 150,
     seatsAvailable: 0,
+    imageUrl: '/images/events/cybersecurity-conference.webp',
   },
   {
     eventCode: 'EVT-TCF-2026',
@@ -172,6 +183,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '299.00',
     totalSeats: 400,
     seatsAvailable: 310,
+    imageUrl: '/images/events/technology-career-fair.webp',
   },
   {
     eventCode: 'EVT-DPW-2026',
@@ -185,6 +197,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     ticketPrice: '1199.00',
     totalSeats: 45,
     seatsAvailable: 7,
+    imageUrl: '/images/events/digital-photography-workshop.webp',
   },
 ];
 
@@ -237,6 +250,7 @@ async function main(): Promise<void> {
         ticketPrice: item.ticketPrice,
         totalSeats: item.totalSeats,
         seatsAvailable: item.seatsAvailable,
+        imageUrl: item.imageUrl,
       },
     });
   }

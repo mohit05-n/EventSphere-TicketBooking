@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { ApiError } from '../services/apiClient';
 import { eventsApi } from '../services/eventsApi';
 import { SELECTABLE_CATEGORIES } from '../utils/categories';
+import { optionalImageUrlSchema } from '../utils/eventImages';
 
 const createEventFormSchema = z.object({
   eventCode: z
@@ -35,6 +36,7 @@ const createEventFormSchema = z.object({
     .int('Total seats must be a whole number')
     .positive('Total seats must be greater than zero')
     .max(100000),
+  imageUrl: optionalImageUrlSchema,
 });
 
 type CreateEventFormValues = z.infer<typeof createEventFormSchema>;
@@ -59,6 +61,7 @@ export function AdminCreateEventPage() {
       dateTime: '',
       ticketPrice: 999,
       totalSeats: 100,
+      imageUrl: '',
     },
   });
 
@@ -66,6 +69,7 @@ export function AdminCreateEventPage() {
     mutationFn: (values: CreateEventFormValues) =>
       eventsApi.create({
         ...values,
+        imageUrl: values.imageUrl?.trim() ? values.imageUrl.trim() : null,
         dateTime: new Date(values.dateTime).toISOString(),
       }),
     onSuccess: async (data) => {
@@ -250,6 +254,25 @@ export function AdminCreateEventPage() {
                 <p className="mt-1 text-xs text-rose-600">{errors.dateTime.message}</p>
               )}
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="create-imageUrl" className="block text-sm font-medium text-slate-700">
+              Event Photograph URL <span className="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <input
+              id="create-imageUrl"
+              type="text"
+              placeholder="/images/events/cloud-engineering-summit.webp or https://..."
+              {...register('imageUrl')}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Leave blank to automatically display a category-specific event photograph.
+            </p>
+            {errors.imageUrl && (
+              <p className="mt-1 text-xs text-rose-600">{errors.imageUrl.message}</p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
