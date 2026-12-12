@@ -80,3 +80,66 @@ export const updateEventSchema = createEventSchema
   });
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+const optionalTrimmedString = z
+  .string()
+  .trim()
+  .transform((v) => (v.length === 0 ? undefined : v))
+  .optional();
+
+const optionalQueryDate = (endOfDayIfDateOnly = false) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v.length === 0 ? undefined : v))
+    .optional()
+    .refine((v) => v === undefined || !Number.isNaN(Date.parse(v)), {
+      message: 'Invalid date filter format',
+    })
+    .transform((v) => {
+      if (v === undefined) return undefined;
+      if (endOfDayIfDateOnly && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        return new Date(`${v}T23:59:59.999Z`);
+      }
+      return new Date(v);
+    });
+
+const optionalNonNegativePrice = z
+  .union([z.string().trim(), z.number()])
+  .transform((v) => (v === '' ? undefined : v))
+  .optional()
+  .refine((v) => v === undefined || (!Number.isNaN(Number(v)) && Number.isFinite(Number(v))), {
+    message: 'Price filter must be a valid number',
+  })
+  .transform((v) => (v === undefined ? undefined : Number(v)))
+  .refine((v) => v === undefined || v >= 0, {
+    message: 'Price filter cannot be negative',
+  });
+
+export const searchEventsQuerySchema = z
+  .object({
+    name: optionalTrimmedString,
+    venue: optionalTrimmedString,
+    category: optionalTrimmedString,
+    startDate: optionalQueryDate(false),
+    endDate: optionalQueryDate(true),
+    minPrice: optionalNonNegativePrice,
+    maxPrice: optionalNonNegativePrice,
+    page: z.coerce.number().int().positive('Page must be a positive integer').default(1),
+    limit: z.coerce
+      .number()
+      .int()
+      .positive('Limit must be a positive integer')
+      .max(100, 'Limit cannot exceed 100')
+      .default(12),
+  })
+  .refine((q) => !q.startDate || !q.endDate || q.startDate.getTime() <= q.endDate.getTime(), {
+    message: 'startDate must be earlier than or equal to endDate',
+    path: ['startDate'],
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: 'minPrice cannot be greater than maxPrice',
+    path: ['minPrice'],
+  });
+
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;

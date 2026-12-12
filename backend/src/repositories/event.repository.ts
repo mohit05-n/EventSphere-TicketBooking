@@ -64,6 +64,68 @@ export class EventRepository {
     });
   }
 
+  async searchUpcoming(
+    filters: {
+      name?: string;
+      venue?: string;
+      category?: string;
+      startDate?: Date;
+      endDate?: Date;
+      minPrice?: number;
+      maxPrice?: number;
+      page: number;
+      limit: number;
+    },
+    now: Date,
+  ): Promise<{ events: Event[]; total: number }> {
+    const lowerBoundDate =
+      filters.startDate && filters.startDate.getTime() > now.getTime() ? filters.startDate : now;
+
+    const dateFilter: Prisma.DateTimeFilter = {
+      ...(filters.startDate && filters.startDate.getTime() > now.getTime()
+        ? { gte: lowerBoundDate }
+        : { gt: now }),
+      ...(filters.endDate ? { lte: filters.endDate } : {}),
+    };
+
+    const priceFilter: Prisma.DecimalFilter | undefined =
+      filters.minPrice !== undefined || filters.maxPrice !== undefined
+        ? {
+            ...(filters.minPrice !== undefined
+              ? { gte: new Prisma.Decimal(filters.minPrice.toFixed(2)) }
+              : {}),
+            ...(filters.maxPrice !== undefined
+              ? { lte: new Prisma.Decimal(filters.maxPrice.toFixed(2)) }
+              : {}),
+          }
+        : undefined;
+
+    const where: Prisma.EventWhereInput = {
+      deletedAt: null,
+      dateTime: dateFilter,
+      ...(filters.name ? { name: { contains: filters.name, mode: 'insensitive' } } : {}),
+      ...(filters.venue ? { venue: { contains: filters.venue, mode: 'insensitive' } } : {}),
+      ...(filters.category && filters.category.toLowerCase() !== 'all'
+        ? { category: { equals: filters.category, mode: 'insensitive' } }
+        : {}),
+      ...(priceFilter ? { ticketPrice: priceFilter } : {}),
+    };
+
+    const skip = (filters.page - 1) * filters.limit;
+
+    const [events, total] = await Promise.all([
+      prisma.event.findMany({
+        where,
+        orderBy: { dateTime: 'asc' },
+        skip,
+        take: filters.limit,
+      }),
+      prisma.event.count({ where }),
+    ]);
+
+    return { events, total };
+  }
+
   async findUpcoming(now: Date): Promise<Event[]> {
     return prisma.event.findMany({
       where: {

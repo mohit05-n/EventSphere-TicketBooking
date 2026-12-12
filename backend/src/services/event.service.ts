@@ -4,7 +4,11 @@ import { ConflictError, NotFoundError } from '../errors/AppError';
 import { EventRepository } from '../repositories/event.repository';
 import { decimalToNumber } from '../utils/money';
 import { normalizeEventCode } from '../utils/normalization';
-import { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validators/event.validator';
 
 function rethrowIfDuplicateEventCode(err: unknown): never {
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
@@ -79,6 +83,22 @@ export class EventService {
   async listUpcomingEvents(): Promise<EventDto[]> {
     const events = await this.eventRepository.findUpcoming(new Date());
     return events.map(toEventDto);
+  }
+
+  async searchUpcomingEvents(query: SearchEventsQuery): Promise<{
+    events: EventDto[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> {
+    const { events, total } = await this.eventRepository.searchUpcoming(query, new Date());
+    return {
+      events: events.map(toEventDto),
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: total === 0 ? 0 : Math.ceil(total / query.limit),
+      },
+    };
   }
 
   async updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {

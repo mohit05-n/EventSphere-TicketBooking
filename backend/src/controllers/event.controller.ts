@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/event.service';
 import {
   createEventSchema,
+  searchEventsQuerySchema,
   updateEventSchema,
   uuidParamSchema,
 } from '../validators/event.validator';
@@ -23,6 +24,16 @@ export class EventController {
     try {
       const events = await this.eventService.listUpcomingEvents();
       res.status(200).json({ events });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const query = searchEventsQuerySchema.parse(req.query);
+      const result = await this.eventService.searchUpcomingEvents(query);
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }

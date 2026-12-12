@@ -12,6 +12,7 @@ export function createEventRouter(): Router {
   const eventController = new EventController(eventService);
 
   router.get('/', authenticate, eventController.listUpcoming);
+  router.get('/search', authenticate, eventController.search);
   router.post('/', authenticate, requireRole(UserRole.ADMIN), eventController.create);
   router.put('/:id', authenticate, requireRole(UserRole.ADMIN), eventController.update);
   router.delete('/:id', authenticate, requireRole(UserRole.ADMIN), eventController.remove);
