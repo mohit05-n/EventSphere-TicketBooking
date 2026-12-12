@@ -353,7 +353,7 @@ Genuine screenshots captured from the running EventSphere application are stored
 ## 14. Known Limitations & Future Improvements
 
 - **In-Memory JWT Persistence**: Short-lived bearer tokens live strictly in memory to eliminate `localStorage`/`sessionStorage` XSS exposure; refreshing the browser tab requires signing back in. Adding an `HttpOnly`, `Secure`, `SameSite=Strict` refresh-token cookie endpoint would preserve sessions across reloads securely.
-- **Seat Reservations Without Payment Gateway**: By design for this assessment, EventSphere handles atomic seat reservations rather than external payment processing.
+- **Seat Reservations Without Payment Gateway (Future Enhancement)**: By design for this assessment, EventSphere handles atomic seat reservations rather than external payment processing. Integrating a payment gateway (such as Razorpay or Stripe) with webhook idempotency can be added as a future enhancement outside the current assessment scope.
 - **Audit Trail & Webhooks**: Adding an admin audit log table and email confirmation queue would support production operations at larger scale.
 
 ---
