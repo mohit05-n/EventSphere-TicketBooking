@@ -13,6 +13,7 @@ export function createBookingRouter(): Router {
   const bookingController = new BookingController(bookingService);
 
   router.get('/me', authenticate, bookingController.myBookings);
+  router.post('/:id/cancel', authenticate, bookingController.cancel);
 
   return router;
 }

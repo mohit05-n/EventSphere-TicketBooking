@@ -28,4 +28,14 @@ export class BookingRepository {
       orderBy: { bookedAt: 'desc' },
     });
   }
+
+  async lockById(id: string, tx: Prisma.TransactionClient): Promise<Booking | null> {
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM bookings WHERE id = ${id}::uuid FOR UPDATE
+    `;
+    if (rows.length === 0) {
+      return null;
+    }
+    return tx.booking.findUnique({ where: { id } });
+  }
 }

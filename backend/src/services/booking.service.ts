@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Booking, BookingStatus } from '@prisma/client';
-import { ConflictError, NotFoundError } from '../errors/AppError';
+import { ConflictError, ForbiddenError, NotFoundError } from '../errors/AppError';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { calculateBookingTotal, decimalToNumber } from '../utils/money';
@@ -129,5 +129,70 @@ export class BookingService {
       ...toBookingDto(booking),
       event: toEventDto(booking.event),
     }));
+  }
+
+  async cancelBooking(
+    userId: string,
+    bookingId: string,
+  ): Promise<{ booking: BookingDto; event: EventDto }> {
+    return runSerializableTransaction(async (tx) => {
+      const booking = await this.bookingRepository.lockById(bookingId, tx);
+      if (!booking) {
+        throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+      }
+
+      if (booking.userId !== userId) {
+        throw new ForbiddenError('You can only cancel your own bookings', 'FORBIDDEN');
+      }
+
+      if (booking.status === BookingStatus.CANCELLED) {
+        throw new ConflictError(
+          'This booking has already been cancelled',
+          'BOOKING_ALREADY_CANCELLED',
+        );
+      }
+
+      const event = await tx.event.findUniqueOrThrow({ where: { id: booking.eventId } });
+      if (event.dateTime.getTime() <= Date.now()) {
+        throw new ConflictError(
+          'Cancellation is not permitted after the event has started',
+          'EVENT_ALREADY_STARTED',
+        );
+      }
+
+      const cancelledAt = new Date();
+      const updatedBookingCount = await tx.booking.updateMany({
+        where: {
+          id: bookingId,
+          status: BookingStatus.CONFIRMED,
+        },
+        data: {
+          status: BookingStatus.CANCELLED,
+          cancelledAt,
+        },
+      });
+
+      if (updatedBookingCount.count === 0) {
+        throw new ConflictError(
+          'This booking has already been cancelled',
+          'BOOKING_ALREADY_CANCELLED',
+        );
+      }
+
+      const [updatedBooking, updatedEvent] = await Promise.all([
+        tx.booking.findUniqueOrThrow({ where: { id: bookingId } }),
+        tx.event.update({
+          where: { id: booking.eventId },
+          data: {
+            seatsAvailable: { increment: booking.tickets },
+          },
+        }),
+      ]);
+
+      return {
+        booking: toBookingDto(updatedBooking),
+        event: toEventDto(updatedEvent),
+      };
+    });
   }
 }
