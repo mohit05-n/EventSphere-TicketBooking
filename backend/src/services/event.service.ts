@@ -4,6 +4,7 @@ import { ConflictError, NotFoundError } from '../errors/AppError';
 import { EventRepository } from '../repositories/event.repository';
 import { decimalToNumber } from '../utils/money';
 import { normalizeEventCode } from '../utils/normalization';
+import { runSerializableTransaction } from '../utils/transaction';
 import {
   CreateEventInput,
   SearchEventsQuery,
@@ -179,6 +180,26 @@ export class EventService {
       }
 
       await this.eventRepository.updateById(id, { deletedAt: new Date() }, tx);
+    });
+  }
+
+  async addSeats(id: string, seats: number): Promise<EventDto> {
+    return runSerializableTransaction(async (tx) => {
+      const existing = await this.eventRepository.lockActiveById(id, tx);
+      if (!existing) {
+        throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+      }
+
+      const updated = await this.eventRepository.updateById(
+        id,
+        {
+          totalSeats: { increment: seats },
+          seatsAvailable: { increment: seats },
+        },
+        tx,
+      );
+
+      return toEventDto(updated);
     });
   }
 }

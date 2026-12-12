@@ -143,3 +143,16 @@ export const searchEventsQuerySchema = z
   });
 
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({
+      required_error: 'Seats count is required',
+      invalid_type_error: 'Seats count must be a whole number',
+    })
+    .int('Seats count must be a whole number')
+    .positive('Seats count must be greater than zero')
+    .max(100000, 'Cannot add more than 100,000 seats at once'),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

@@ -22,6 +22,12 @@ export function createEventRouter(): Router {
   router.post('/', authenticate, requireRole(UserRole.ADMIN), eventController.create);
   router.put('/:id', authenticate, requireRole(UserRole.ADMIN), eventController.update);
   router.delete('/:id', authenticate, requireRole(UserRole.ADMIN), eventController.remove);
+  router.post(
+    '/:id/add-seats',
+    authenticate,
+    requireRole(UserRole.ADMIN),
+    eventController.addSeats,
+  );
   router.post('/:id/book', authenticate, bookingController.book);
 
   return router;
