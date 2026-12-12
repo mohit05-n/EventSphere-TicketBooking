@@ -6,8 +6,8 @@ Last Updated: 2026-12-12
 
 - [x] **Phase 0**: Workspace and infrastructure setup (verified)
 - [x] **Phase 1**: Database architecture (PostgreSQL + Prisma + migrations + seed) (verified)
-- [ ] **Phase 2**: Authentication and authorization (TDD Cycles 1–3) (in progress)
-- [ ] **Phase 3**: Event management (TDD Cycles 4–7)
+- [x] **Phase 2**: Authentication and authorization (TDD Cycles 1–3) (verified)
+- [ ] **Phase 3**: Event management (TDD Cycles 4–7) (in progress)
 - [ ] **Phase 4**: Search and filtering (TDD Cycle 8)
 - [ ] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10)
 - [ ] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13)
@@ -29,6 +29,7 @@ Last Updated: 2026-12-12
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cycle 1: Registration (`POST /api/auth/register`) | 7 integration tests (`auth-register.test.ts`) | 404 Not Found before route implemented | 7/7 failed with 404 in Red; 7/7 passed in Green (no refactor needed) | `e4fde70` | `173a796` | _None needed_ | Passed |
 | Cycle 2: Login (`POST /api/auth/login`) | 3 integration tests (`auth-login.test.ts`) | 404 Not Found before route implemented | 3/3 failed with 404 in Red; 3/3 passed in Green; extracted `buildAuthResult` | `d973f65` | `604007f` | `c16e8eb` | Passed |
+| Cycle 3: JWT & RBAC (`GET /api/auth/me`, `GET /api/admin/summary`) | 8 integration tests (`auth-rbac.test.ts`) | 404 Not Found before middleware & routes implemented | 8/8 failed with 404 in Red; 8/8 passed in Green (no refactor needed) | `2d7e076` | `3b5c50c` | _None needed_ | Passed |
 
 ## Active Blockers & Notes
 
@@ -36,4 +37,4 @@ Last Updated: 2026-12-12
 
 ## Remaining Work
 
-- Phase 2: Execute strict Red-Green-Refactor TDD cycles for Registration (Cycle 1), Login (Cycle 2), and JWT + RBAC middleware (Cycle 3).
+- Phase 3: Execute strict Red-Green-Refactor TDD cycles for Event Creation (Cycle 4), Upcoming Events (Cycle 5), Event Update (Cycle 6), and Event Soft Deletion (Cycle 7).
