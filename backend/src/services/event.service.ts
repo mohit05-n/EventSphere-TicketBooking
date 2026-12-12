@@ -1,0 +1,76 @@
+import { Event, Prisma } from '@prisma/client';
+import { ConflictError } from '../errors/AppError';
+import { EventRepository } from '../repositories/event.repository';
+import { decimalToNumber } from '../utils/money';
+import { normalizeEventCode } from '../utils/normalization';
+import { CreateEventInput } from '../validators/event.validator';
+
+export interface EventDto {
+  id: string;
+  eventCode: string;
+  name: string;
+  description: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  ticketPrice: number;
+  seatsAvailable: number;
+  totalSeats: number;
+  imageUrl: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export function toEventDto(event: Event): EventDto {
+  return {
+    id: event.id,
+    eventCode: event.eventCode,
+    name: event.name,
+    description: event.description,
+    venue: event.venue,
+    category: event.category,
+    dateTime: event.dateTime,
+    ticketPrice: decimalToNumber(event.ticketPrice),
+    seatsAvailable: event.seatsAvailable,
+    totalSeats: event.totalSeats,
+    imageUrl: event.imageUrl,
+    createdAt: event.createdAt,
+    updatedAt: event.updatedAt,
+  };
+}
+
+export class EventService {
+  constructor(private readonly eventRepository: EventRepository) {}
+
+  async createEvent(input: CreateEventInput): Promise<EventDto> {
+    const normalizedCode = normalizeEventCode(input.eventCode);
+    const existing = await this.eventRepository.findByCode(normalizedCode);
+    if (existing) {
+      throw new ConflictError('An event with this event code already exists', 'EVENT_CODE_EXISTS');
+    }
+
+    try {
+      const created = await this.eventRepository.create({
+        eventCode: normalizedCode,
+        name: input.name,
+        description: input.description,
+        venue: input.venue,
+        category: input.category,
+        dateTime: input.dateTime,
+        ticketPrice: new Prisma.Decimal(input.ticketPrice.toFixed(2)),
+        totalSeats: input.totalSeats,
+        seatsAvailable: input.totalSeats,
+        imageUrl: input.imageUrl ?? null,
+      });
+      return toEventDto(created);
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        throw new ConflictError(
+          'An event with this event code already exists',
+          'EVENT_CODE_EXISTS',
+        );
+      }
+      throw err;
+    }
+  }
+}

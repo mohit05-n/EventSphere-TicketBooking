@@ -7,6 +7,7 @@ import { logger } from './config/logger';
 import { errorHandler } from './middleware/errorHandler';
 import { createAdminRouter } from './routes/admin.routes';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 
 export interface AppDependencies {
   checkDatabaseReadiness?: () => Promise<boolean>;
@@ -52,6 +53,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   });
 
   app.use('/api/auth', createAuthRouter());
+  app.use('/api/events', createEventRouter());
   app.use('/api/admin', createAdminRouter());
 
   app.use('/api', (_req: Request, res: Response) => {

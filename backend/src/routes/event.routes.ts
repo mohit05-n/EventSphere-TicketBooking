@@ -1,0 +1,17 @@
+import { UserRole } from '@prisma/client';
+import { Router } from 'express';
+import { EventController } from '../controllers/event.controller';
+import { authenticate, requireRole } from '../middleware/auth.middleware';
+import { EventRepository } from '../repositories/event.repository';
+import { EventService } from '../services/event.service';
+
+export function createEventRouter(): Router {
+  const router = Router();
+  const eventRepository = new EventRepository();
+  const eventService = new EventService(eventRepository);
+  const eventController = new EventController(eventService);
+
+  router.post('/', authenticate, requireRole(UserRole.ADMIN), eventController.create);
+
+  return router;
+}
