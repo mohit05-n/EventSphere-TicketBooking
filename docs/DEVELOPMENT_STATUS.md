@@ -28,6 +28,7 @@ Last Updated: 2026-12-12
 | Cycle Name | Tests Added | Expected Red Failure | Actual Test Result | Red Commit | Green Commit | Refactor Commit | Final Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cycle 1: Registration (`POST /api/auth/register`) | 7 integration tests (`auth-register.test.ts`) | 404 Not Found before route implemented | 7/7 failed with 404 in Red; 7/7 passed in Green (no refactor needed) | `e4fde70` | `173a796` | _None needed_ | Passed |
+| Cycle 2: Login (`POST /api/auth/login`) | 3 integration tests (`auth-login.test.ts`) | 404 Not Found before route implemented | 3/3 failed with 404 in Red; 3/3 passed in Green; extracted `buildAuthResult` | `d973f65` | `604007f` | `c16e8eb` | Passed |
 
 ## Active Blockers & Notes
 
