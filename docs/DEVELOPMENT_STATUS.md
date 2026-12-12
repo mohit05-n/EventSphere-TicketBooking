@@ -30,6 +30,7 @@ Last Updated: 2026-12-12
 | Cycle 1: Registration (`POST /api/auth/register`) | 7 integration tests (`auth-register.test.ts`) | 404 Not Found before route implemented | 7/7 failed with 404 in Red; 7/7 passed in Green (no refactor needed) | `e4fde70` | `173a796` | _None needed_ | Passed |
 | Cycle 2: Login (`POST /api/auth/login`) | 3 integration tests (`auth-login.test.ts`) | 404 Not Found before route implemented | 3/3 failed with 404 in Red; 3/3 passed in Green; extracted `buildAuthResult` | `d973f65` | `604007f` | `c16e8eb` | Passed |
 | Cycle 3: JWT & RBAC (`GET /api/auth/me`, `GET /api/admin/summary`) | 8 integration tests (`auth-rbac.test.ts`) | 404 Not Found before middleware & routes implemented | 8/8 failed with 404 in Red; 8/8 passed in Green (no refactor needed) | `2d7e076` | `3b5c50c` | _None needed_ | Passed |
+| Cycle 4: Event Creation (`POST /api/events`) | 5 integration tests (`events-create.test.ts`) | 404 Not Found before route implemented | 5/5 failed with 404 in Red; 5/5 passed in Green (no refactor needed) | `7cd0e4d` | `0524993` | _None needed_ | Passed |
 
 ## Active Blockers & Notes
 
