@@ -1,5 +1,7 @@
-import { Event, Prisma } from '@prisma/client';
+import { Event, Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../config/prisma';
+
+export type PrismaTx = Prisma.TransactionClient | PrismaClient;
 
 export interface CreateEventRecordData {
   eventCode: string;
@@ -15,12 +17,12 @@ export interface CreateEventRecordData {
 }
 
 export class EventRepository {
-  async findByCode(eventCode: string): Promise<Event | null> {
-    return prisma.event.findUnique({ where: { eventCode } });
+  async findByCode(eventCode: string, db: PrismaTx = prisma): Promise<Event | null> {
+    return db.event.findUnique({ where: { eventCode } });
   }
 
-  async findActiveById(id: string): Promise<Event | null> {
-    return prisma.event.findFirst({
+  async findActiveById(id: string, db: PrismaTx = prisma): Promise<Event | null> {
+    return db.event.findFirst({
       where: {
         id,
         deletedAt: null,
@@ -28,12 +30,26 @@ export class EventRepository {
     });
   }
 
-  async create(data: CreateEventRecordData): Promise<Event> {
-    return prisma.event.create({ data });
+  async lockActiveById(id: string, tx: Prisma.TransactionClient): Promise<Event | null> {
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM events WHERE id = ${id}::uuid AND deleted_at IS NULL FOR UPDATE
+    `;
+    if (rows.length === 0) {
+      return null;
+    }
+    return tx.event.findUnique({ where: { id } });
   }
 
-  async updateById(id: string, data: Prisma.EventUpdateInput): Promise<Event> {
-    return prisma.event.update({
+  async create(data: CreateEventRecordData, db: PrismaTx = prisma): Promise<Event> {
+    return db.event.create({ data });
+  }
+
+  async updateById(
+    id: string,
+    data: Prisma.EventUpdateInput,
+    db: PrismaTx = prisma,
+  ): Promise<Event> {
+    return db.event.update({
       where: { id },
       data,
     });
