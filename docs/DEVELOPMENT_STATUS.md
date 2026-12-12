@@ -9,8 +9,8 @@ Last Updated: 2026-12-12
 - [x] **Phase 2**: Authentication and authorization (TDD Cycles 1–3) (verified)
 - [x] **Phase 3**: Event management (TDD Cycles 4–7) (verified)
 - [x] **Phase 4**: Search and filtering (TDD Cycle 8) (verified)
-- [ ] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10) (in progress)
-- [ ] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13)
+- [x] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10) (verified)
+- [ ] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13) (in progress)
 - [ ] **Phase 7**: Professional frontend design
 - [ ] **Phase 8**: Admin dashboard
 - [ ] **Phase 9**: Frontend and end-to-end testing (Playwright + RTL + coverage)
@@ -35,6 +35,8 @@ Last Updated: 2026-12-12
 | Cycle 6: Event Update (`PUT /api/events/:id`) | 6 integration tests (`events-update.test.ts`) | 404 Not Found before route implemented | 6/6 failed with 404 in Red; 6/6 passed in Green; refactored to `FOR UPDATE` tx | `5d0667d` | `cdd62e8` | `cb5ba33` | Passed |
 | Cycle 7: Event Deletion (`DELETE /api/events/:id`) | 4 integration tests (`events-delete.test.ts`) | 404 Not Found before route implemented | 4/4 failed with 404 in Red; 4/4 passed in Green (no refactor needed) | `531fda0` | `fc9f4a8` | _None needed_ | Passed |
 | Cycle 8: Event Search (`GET /api/events/search`) | 4 integration tests (`events-search.test.ts`) | 404 Not Found before route implemented | 4/4 failed with 404 in Red; 4/4 passed in Green (no refactor needed) | `f482c21` | `fe7aed1` | _None needed_ | Passed |
+| Cycle 9: Booking Logic (`POST /api/events/:id/book`) | 7 integration tests (`bookings-create.test.ts`) | 404 Not Found before route implemented | 6/7 failed with 404 in Red; 7/7 passed in Green (no refactor needed) | `a7b5a67` | `558ac5c` | _None needed_ | Passed |
+| Cycle 10: Booking Concurrency (`POST /api/events/:id/book`) | 3 integration tests (`bookings-concurrency.test.ts`) + 2 unit tests (`transaction.test.ts`) | Verified atomic row locking & rollback on real PostgreSQL + bounded retry | 3/3 concurrency & rollback + 2/2 retry tests passed | `40a1ea2` | `40a1ea2` | `eeab1fe` | Passed |
 
 ## Active Blockers & Notes
 
@@ -42,4 +44,4 @@ Last Updated: 2026-12-12
 
 ## Remaining Work
 
-- Phase 5: Execute strict Red-Green-Refactor TDD cycles for Booking Business Logic (Cycle 9) and Concurrency & Transaction Safety (Cycle 10), followed by Phase 6 (My Bookings, Cancellation, Add Seats).
+- Phase 6: Execute strict Red-Green-Refactor TDD cycles for My Bookings (`GET /api/bookings/me`, Cycle 11), Booking Cancellation (`POST /api/bookings/:id/cancel`, Cycle 12), and Add Seats (`POST /api/events/:id/add-seats`, Cycle 13).
