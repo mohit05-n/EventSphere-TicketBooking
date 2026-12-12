@@ -10,8 +10,8 @@ Last Updated: 2026-12-12
 - [x] **Phase 3**: Event management (TDD Cycles 4–7) (verified)
 - [x] **Phase 4**: Search and filtering (TDD Cycle 8) (verified)
 - [x] **Phase 5**: Ticket booking & concurrency safety (TDD Cycles 9–10) (verified)
-- [ ] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13) (in progress)
-- [ ] **Phase 7**: Professional frontend design
+- [x] **Phase 6**: Booking management, cancellation & add seats (TDD Cycles 11–13) (verified)
+- [ ] **Phase 7**: Professional frontend design (in progress)
 - [ ] **Phase 8**: Admin dashboard
 - [ ] **Phase 9**: Frontend and end-to-end testing (Playwright + RTL + coverage)
 - [ ] **Phase 10**: Security, reliability and clean code audit
@@ -39,6 +39,7 @@ Last Updated: 2026-12-12
 | Cycle 10: Booking Concurrency (`POST /api/events/:id/book`) | 3 integration tests (`bookings-concurrency.test.ts`) + 2 unit tests (`transaction.test.ts`) | Verified atomic row locking & rollback on real PostgreSQL + bounded retry | 3/3 concurrency & rollback + 2/2 retry tests passed | `40a1ea2` | `40a1ea2` | `eeab1fe` | Passed |
 | Cycle 11: My Bookings (`GET /api/bookings/me`) | 2 integration tests (`bookings-me.test.ts`) | 404 Not Found before route implemented | 2/2 failed with 404 in Red; 2/2 passed in Green (no refactor needed) | `6673c56` | `92676df` | _None needed_ | Passed |
 | Cycle 12: Cancellation (`POST /api/bookings/:id/cancel`) | 5 integration tests (`bookings-cancel.test.ts`) | 404 Not Found before route implemented | 5/5 failed with 404 in Red; 5/5 passed in Green (no refactor needed) | `3acdcbe` | `8ec1020` | _None needed_ | Passed |
+| Cycle 13: Add Seats (`POST /api/events/:id/add-seats`) | 5 integration tests (`events-add-seats.test.ts`) | 404 Not Found before route implemented | 5/5 failed with 404 in Red; 5/5 passed in Green (no refactor needed) | `7b2ea08` | `96d687e` | _None needed_ | Passed |
 
 ## Active Blockers & Notes
 
@@ -46,4 +47,5 @@ Last Updated: 2026-12-12
 
 ## Remaining Work
 
-- Phase 6: Execute strict Red-Green-Refactor TDD cycles for My Bookings (`GET /api/bookings/me`, Cycle 11), Booking Cancellation (`POST /api/bookings/:id/cancel`, Cycle 12), and Add Seats (`POST /api/events/:id/add-seats`, Cycle 13).
+- Phase 7 & 8: Build the EventSphere React frontend (Login, Register, Events Dashboard, Event Details, Booking Modal, My Bookings, Admin Dashboard & Event Management, Not Found) with React Testing Library tests.
+- Phase 9–17: E2E Playwright tests, security/clean code audit, OpenAPI/Swagger + Postman collection, Docker & CI/CD, deployment docs, test reports, screenshots, and Interview Guide.

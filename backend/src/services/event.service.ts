@@ -86,6 +86,14 @@ export class EventService {
     return events.map(toEventDto);
   }
 
+  async getEventById(id: string): Promise<EventDto> {
+    const event = await this.eventRepository.findActiveById(id);
+    if (!event) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+    return toEventDto(event);
+  }
+
   async searchUpcomingEvents(query: SearchEventsQuery): Promise<{
     events: EventDto[];
     pagination: { page: number; limit: number; total: number; totalPages: number };

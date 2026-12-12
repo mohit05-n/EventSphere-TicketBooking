@@ -30,6 +30,16 @@ export class EventController {
     }
   };
 
+  getById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = uuidParamSchema.parse(req.params.id);
+      const event = await this.eventService.getEventById(id);
+      res.status(200).json({ event });
+    } catch (err) {
+      next(err);
+    }
+  };
+
   search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const query = searchEventsQuerySchema.parse(req.query);
