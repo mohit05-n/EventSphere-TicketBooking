@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
 import { Booking, BookingStatus } from '@prisma/client';
-import { prisma } from '../config/prisma';
 import { ConflictError, NotFoundError } from '../errors/AppError';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { calculateBookingTotal, decimalToNumber } from '../utils/money';
+import { runSerializableTransaction } from '../utils/transaction';
 import { EventDto, toEventDto } from './event.service';
 
 export interface BookingDto {
@@ -58,7 +58,7 @@ export class BookingService {
     eventId: string,
     tickets: number,
   ): Promise<{ booking: BookingDto; event: EventDto }> {
-    return prisma.$transaction(async (tx) => {
+    return runSerializableTransaction(async (tx) => {
       const event = await this.eventRepository.lockActiveById(eventId, tx);
       if (!event) {
         throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
