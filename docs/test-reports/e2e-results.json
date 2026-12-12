@@ -201,12 +201,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7276,
+                      "duration": 7642,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-12T16:48:42.846Z",
+                      "startTime": "2026-12-12T17:52:01.033Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -224,12 +224,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 11416,
+                      "duration": 16346,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-12T16:48:52.152Z",
+                      "startTime": "2026-12-12T17:52:12.082Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -258,12 +258,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1248,
+                      "duration": 2185,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-12T16:48:50.396Z",
+                      "startTime": "2026-12-12T17:52:08.865Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -281,12 +281,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5551,
+                      "duration": 6305,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-12T16:49:03.671Z",
+                      "startTime": "2026-12-12T17:52:28.599Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -296,7 +296,7 @@
               ],
               "id": "018833bdf1ad50619ce6-93ef86091faac715a4d0",
               "file": "eventsphere.spec.ts",
-              "line": 141,
+              "line": 163,
               "column": 3
             }
           ]
@@ -306,8 +306,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-12T16:48:41.437Z",
-    "duration": 28198.935,
+    "startTime": "2026-12-12T17:51:58.147Z",
+    "duration": 37244.068,
     "expected": 4,
     "skipped": 0,
     "unexpected": 0,

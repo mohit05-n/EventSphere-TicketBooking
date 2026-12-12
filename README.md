@@ -334,7 +334,7 @@ Actual verified test and coverage results are recorded in [`docs/test-reports/TE
 
 ## 13. Application Screenshots
 
-Genuine screenshots captured from the running EventSphere application are stored in [`docs/screenshots/`](./docs/screenshots/):
+Genuine screenshots captured from the running EventSphere application are stored in [`docs/screenshots/`](./docs/screenshots/) (with event photography licenses and sources documented in [`docs/IMAGE_SOURCES.md`](./docs/IMAGE_SOURCES.md)):
 
 - `01-login.png` — Login view
 - `02-register.png` — Registration view

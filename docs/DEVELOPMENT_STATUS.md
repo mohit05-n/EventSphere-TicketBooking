@@ -52,6 +52,6 @@ Last Updated: 2026-12-12
 
 ## Summary Verification Counts
 
-- **Backend tests**: 19 files, 76 tests passed (11 unit + 65 integration) — 95.02% line coverage, 85.92% branch coverage.
-- **Frontend tests**: 8 files, 19 tests passed (RTL) — 82.21% line coverage, 79.20% branch coverage.
+- **Backend tests**: 20 files, 78 tests passed (13 unit + 65 integration) — 94.99% line coverage, 86.12% branch coverage.
+- **Frontend tests**: 8 files, 20 tests passed (RTL) — 81.67% line coverage, 78.19% branch coverage.
 - **Playwright E2E tests**: 4 passed across Desktop Chrome and Mobile Chrome (`docs/test-reports/e2e-results.json`).
