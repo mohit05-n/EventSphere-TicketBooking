@@ -206,37 +206,41 @@ const DEMO_EVENTS: DemoEventSeed[] = [
 ];
 
 async function main(): Promise<void> {
-  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  if (isProduction && process.env.ALLOW_DEMO_SEED !== 'true') {
     throw new Error(
       'Refusing to run demo seed in production without ALLOW_DEMO_SEED=true. Use bootstrap-admin for production admin creation.',
     );
   }
 
-  const demoUserPasswordHash = await bcrypt.hash('DemoUser@123', 10);
-  const demoAdminPasswordHash = await bcrypt.hash('DemoAdmin@123', 10);
+  if (!isProduction) {
+    const demoUserPasswordHash = await bcrypt.hash('DemoUser@123', 10);
+    const demoAdminPasswordHash = await bcrypt.hash('DemoAdmin@123', 10);
 
-  // Idempotent local demo accounts (never alter existing users' roles/passwords if already created)
-  await prisma.user.upsert({
-    where: { email: normalizeEmail('user@eventsphere.local') },
-    update: {},
-    create: {
-      name: 'Aarav Demo User',
-      email: normalizeEmail('user@eventsphere.local'),
-      passwordHash: demoUserPasswordHash,
-      role: UserRole.USER,
-    },
-  });
+    // Idempotent local demo accounts (never created in production environments)
+    await prisma.user.upsert({
+      where: { email: normalizeEmail('user@eventsphere.local') },
+      update: {},
+      create: {
+        name: 'Aarav Demo User',
+        email: normalizeEmail('user@eventsphere.local'),
+        passwordHash: demoUserPasswordHash,
+        role: UserRole.USER,
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { email: normalizeEmail('admin@eventsphere.local') },
-    update: {},
-    create: {
-      name: 'Priya Demo Admin',
-      email: normalizeEmail('admin@eventsphere.local'),
-      passwordHash: demoAdminPasswordHash,
-      role: UserRole.ADMIN,
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: normalizeEmail('admin@eventsphere.local') },
+      update: {},
+      create: {
+        name: 'Priya Demo Admin',
+        email: normalizeEmail('admin@eventsphere.local'),
+        passwordHash: demoAdminPasswordHash,
+        role: UserRole.ADMIN,
+      },
+    });
+  }
 
   // Idempotent event seed: create only if eventCode does not exist, never overwrite genuine bookings/capacity!
   for (const item of DEMO_EVENTS) {
@@ -259,7 +263,11 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`Seeded ${DEMO_EVENTS.length} demo events and local demo accounts idempotently.`);
+  console.log(
+    isProduction
+      ? `Seeded ${DEMO_EVENTS.length} fictional demo events idempotently (no demo accounts created in production).`
+      : `Seeded ${DEMO_EVENTS.length} demo events and local demo accounts idempotently.`,
+  );
 }
 
 main()
