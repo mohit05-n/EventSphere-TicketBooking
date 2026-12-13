@@ -333,7 +333,7 @@ Actual verified test and coverage results are recorded in [`docs/test-reports/TE
 
 - **GitHub Actions CI**: [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on push/PR to `main` with an isolated PostgreSQL 16 service, Prisma generation & test migrations, lint, format check, typecheck, unit/integration/coverage tests, production build, Playwright E2E suite, and artifact uploads.
 - **Docker**: Multi-stage [`Dockerfile`](./Dockerfile) builds `frontend/dist` and `backend/dist`, serves both on `0.0.0.0:${PORT}` as non-root `node` user, and monitors `/api/health`.
-- **Deployment**: Deployed as a unified Docker Web Service on Render connected to Neon PostgreSQL at **https://eventsphere-ticketbooking.onrender.com** ([Swagger Docs](https://eventsphere-ticketbooking.onrender.com/api/docs)). Full setup and secure Windows PowerShell initialization instructions are documented in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+- **Deployment**: Deployed as a unified Docker Web Service on Render connected to Neon PostgreSQL at **https://eventsphere-ticketbooking.onrender.com** ([Swagger Docs](https://eventsphere-ticketbooking.onrender.com/api/docs)). Full setup, Render free-tier cold-start details, deployment troubleshooting (`DATABASE_URL`/`JWT_SECRET`), and secure Windows PowerShell initialization instructions are documented in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ---
 
@@ -357,6 +357,7 @@ Genuine screenshots captured from the running EventSphere application are stored
 
 ## 14. Known Limitations & Future Improvements
 
+- **Render Free-Tier Cold Starts**: The live demonstration instance runs on Render's Free tier and automatically spins down after ~15 minutes of inactivity. The first request after an idle period wakes the Docker container and verifies pending Prisma migrations (~30–60s cold start) before serving normally.
 - **In-Memory JWT Persistence**: Short-lived bearer tokens live strictly in memory to eliminate `localStorage`/`sessionStorage` XSS exposure; refreshing the browser tab requires signing back in. Adding an `HttpOnly`, `Secure`, `SameSite=Strict` refresh-token cookie endpoint would preserve sessions across reloads securely.
 - **Seat Reservations Without Payment Gateway (Future Enhancement)**: By design for this assessment, EventSphere handles atomic seat reservations rather than external payment processing. Integrating a payment gateway (such as Razorpay or Stripe) with webhook idempotency can be added as a future enhancement outside the current assessment scope.
 - **Audit Trail & Webhooks**: Adding an admin audit log table and email confirmation queue would support production operations at larger scale.

@@ -1,7 +1,7 @@
 # EventSphere — Verification & Test Execution Report
 
-- **Date Executed**: 2026-12-12
-- **Tested Code Commit**: Event Photography Update (verified cleanly against current `HEAD` prior to final commit)
+- **Date Executed**: 2026-12-13
+- **Tested Code Commit**: `5d0073e` (+ post-audit documentation updates in `README.md` & `docs/DEPLOYMENT.md`)
 - **Environment**: Windows 11, Node.js `v22.12.0`, npm `10.9.0`, PostgreSQL 16 (Docker `eventsphere-postgres-dev` on `5432` and isolated `eventsphere-postgres-test` on `5433`)
 - **Machine-Readable E2E Report**: [`docs/test-reports/e2e-results.json`](./e2e-results.json)
 
@@ -9,17 +9,16 @@
 
 ## 1. Executive Summary
 
-| Verification Suite                     | Scope                                          | Result              | Duration | Coverage Summary                                       |
-| -------------------------------------- | ---------------------------------------------- | ------------------- | -------- | ------------------------------------------------------ |
-| Code Quality (`format:check`, `lint`)  | Prettier + ESLint across workspaces            | Passed (0 errors)   | —        | —                                                      |
-| TypeScript (`typecheck`)               | Strict type checking (`backend` & `frontend`)  | Passed (0 errors)   | —        | —                                                      |
-| Production Build (`build`)             | Vite frontend bundle + Express `tsc` compile   | Passed              | —        | —                                                      |
-| Backend Unit + Integration (`vitest`)  | 21 suites against real PostgreSQL test DB      | **82 / 82 passed**  | `28.36s` | **94.99% Lines / 86.12% Branches / 97.87% Functions**  |
-| Frontend RTL (`vitest`)                | 8 component & routing test suites (jsdom)      | **21 / 21 passed**  | `6.74s`  | **81.83% Lines / 78.39% Branches / 64.08% Functions**  |
-| Playwright E2E (`npm run test:e2e`)    | Desktop Chrome + Mobile Chrome (17 scenarios)  | **4 / 4 passed**    | `28.2s`  | Full-stack real browser + real PostgreSQL verification |
-| Production SPA Smoke Check             | `node backend/scripts/verify-prod-build.mjs`   | Passed (`200 OK`)   | —        | Verified `/events` SPA, `/images/events/*.webp`, `/api` 404 |
-| Demo Database Seed (`npm run db:seed`) | Idempotent seed of 12 events & local accounts  | Passed (`12` events)| —        | —                                                      |
-| Docker Production Image & Smoke Test   | Multi-stage build + `/api/health`, `/api/docs/`, `/` | Passed (`200 OK`) | —      | `status: ok`, `database: connected`                    |
+| Verification Suite                    | Scope                                                      | Result             | Duration | Coverage Summary                                             |
+| ------------------------------------- | ---------------------------------------------------------- | ------------------ | -------- | ------------------------------------------------------------ |
+| Code Quality (`format:check`, `lint`) | Prettier + ESLint across workspaces                        | Passed (0 errors)  | —        | —                                                            |
+| TypeScript (`typecheck`)              | Strict type checking (`backend` & `frontend`)              | Passed (0 errors)  | —        | —                                                            |
+| Production Build (`build`)            | Vite frontend bundle + Express `tsc` compile               | Passed (`3.70s` FE)| —        | —                                                            |
+| Backend Unit + Integration (`vitest`) | 21 suites against real PostgreSQL test DB (`eventsphere_test`) | **82 / 82 passed** | `31.31s` | **94.99% Lines / 86.12% Branches / 97.87% Functions**        |
+| Frontend RTL (`vitest`)               | 8 component & routing test suites (`jsdom`)                | **21 / 21 passed** | `9.53s`  | **81.83% Lines / 78.39% Branches / 64.08% Functions**        |
+| Playwright E2E (`npm run test:e2e`)   | Desktop Chrome + Mobile Chrome (17 scenarios)              | **4 / 4 passed**   | `27.5s`  | Full-stack real browser + real PostgreSQL verification       |
+| Production SPA Smoke Check            | `node backend/scripts/verify-prod-build.mjs`               | Passed (`200 OK`)  | —        | Verified `/events` SPA, `/images/events/*.webp`, `/api` 404  |
+| Docker Production Image & Smoke Test  | Multi-stage `eventsphere:verify` build + runtime probe     | Passed (`200 OK`)  | `47s`    | `/api/health` (`database: connected`), `/events`, `/api/docs/`, WebP image, `/api` 404 |
 
 All suites executed with **zero skipped tests** and **zero relaxed assertions**.
 
@@ -37,7 +36,7 @@ Executed via `npm run test:coverage --workspace=backend`:
 - `tests/unit/docs-and-static.test.ts` — 2 passed
 - `tests/unit/event-validator.test.ts` — 2 passed
 
-### Integration Suites (15 files, 65 tests against PostgreSQL `eventsphere_test`)
+### Integration Suites (16 files, 69 tests against PostgreSQL `eventsphere_test`)
 
 - `tests/integration/database-constraints.test.ts` — 2 passed
 - `tests/integration/auth-register.test.ts` — 7 passed
@@ -93,7 +92,7 @@ Executed via `npm run test:coverage --workspace=frontend`:
 
 Executed via `npm run test:e2e` against `backend/scripts/start-e2e-server.mjs` and PostgreSQL `eventsphere_test`:
 
-- `[chromium]` User journey (register, login, browse, verify unique loaded event photographs, search, filter, book 2 tickets, verify My Bookings total, cancel booking, verify seat restoration, block duplicate cancellation, verify non-admin access denied) — **Passed (`7.3s`)**
+- `[chromium]` User journey (register, login, browse, verify unique loaded event photographs, search, filter, book 2 tickets, verify My Bookings total, cancel booking, verify seat restoration, block duplicate cancellation, verify non-admin access denied) — **Passed (`6.9s`)**
 - `[chromium]` Admin journey (admin login, create event, edit event, add seats, delete eligible event) — **Passed (`1.2s`)**
-- `[mobile-chrome]` User journey (Pixel 7 mobile layout, event photographs & drawer) — **Passed (`11.5s`)**
-- `[mobile-chrome]` Admin journey (Pixel 7 mobile layout & admin sidebar drawer) — **Passed (`5.6s`)**
+- `[mobile-chrome]` User journey (Pixel 7 mobile layout, event photographs & drawer) — **Passed (`11.4s`)**
+- `[mobile-chrome]` Admin journey (Pixel 7 mobile layout & admin sidebar drawer) — **Passed (`5.7s`)**

@@ -114,3 +114,22 @@ Live Render service URL: **https://eventsphere-ticketbooking.onrender.com**
    - Confirm all 12 demo event photographs under `/images/events/*.webp` render properly on the dashboard, details view, and reservation modal.
 4. **Swagger API Documentation** (when `ENABLE_SWAGGER=true`):
    - Open `https://eventsphere-ticketbooking.onrender.com/api/docs`.
+
+---
+
+## 6. Render Free-Tier Cold Starts & Deployment Troubleshooting
+
+### Free-Tier Cold-Start Behavior
+
+- Render Free Web Services automatically spin down after approximately **15 minutes of inactivity**.
+- When an incoming HTTP request arrives while the service is asleep, Render starts a fresh container, runs [`backend/scripts/start-prod.mjs`](../backend/scripts/start-prod.mjs) (`prisma migrate deploy` verification + Express startup), and probes `/api/health`.
+- Because of this spin-up sequence, the **first request after an idle period typically takes ~30–60 seconds** before responding; subsequent requests are fast while the instance stays warm.
+
+### Troubleshooting Recorded Issues During Render + Neon Setup
+
+1. **PostgreSQL `DATABASE_URL` / `DIRECT_URL` Formatting Errors**
+   - **Symptom**: Container boot failure or database connection / registration errors when pasting connection details from Neon into Render Environment Variables.
+   - **Root Cause & Resolution**: Neon's dashboard offers a `psql 'postgresql://...'` command snippet. Render's `DATABASE_URL` and `DIRECT_URL` variables require **only the bare URI** (`postgresql://<user>:<password>@<host>/<db>?sslmode=require`) with **no `psql` prefix, no wrapping single/double quotes, and no trailing spaces**. Ensure `DATABASE_URL` uses the `-pooler` endpoint and `DIRECT_URL` uses the direct (non-pooler) endpoint, both with `sslmode=require`.
+2. **JWT Configuration & Production Registration Errors**
+   - **Symptom**: Application startup refusal or `POST /api/auth/register` failure on initial Render deployment.
+   - **Root Cause & Resolution**: Under `NODE_ENV=production`, [`backend/src/config/env.ts`](../backend/src/config/env.ts) strictly rejects an unset `JWT_SECRET`, any value shorter than `32` characters, or development `dev_only_*` defaults. Generating a clean `>= 32`-character random `JWT_SECRET` alongside verified `DATABASE_URL` / `DIRECT_URL` strings in Render Environment Variables resolved live registration and JWT issuance.
