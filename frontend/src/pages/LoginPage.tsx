@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../services/apiClient';
+import { DemoNotice } from '../components/DemoNotice';
 
 const loginFormSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
@@ -127,6 +128,8 @@ export function LoginPage() {
             </Link>
           </p>
         </div>
+
+        <DemoNotice />
       </div>
     </div>
   );

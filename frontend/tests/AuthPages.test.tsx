@@ -71,5 +71,21 @@ describe('Authentication pages', () => {
         screen.getByRole('heading', { name: /discover experiences worth remembering/i }),
       ).toBeInTheDocument();
     });
+
+    expect(
+      screen.getByText(/demonstration platform.*fictional events.*no real payments/i),
+    ).toBeInTheDocument();
+  });
+
+  it('displays public demonstration notice about fictional events and no real payments on auth pages', () => {
+    renderWithProviders(<AppRoutes />, { initialEntries: ['/login'] });
+    expect(
+      screen.getByText(/demonstration platform.*fictional events.*no real payments/i),
+    ).toBeInTheDocument();
+
+    renderWithProviders(<AppRoutes />, { initialEntries: ['/register'] });
+    expect(
+      screen.getAllByText(/demonstration platform.*fictional events.*no real payments/i).length,
+    ).toBeGreaterThanOrEqual(2);
   });
 });

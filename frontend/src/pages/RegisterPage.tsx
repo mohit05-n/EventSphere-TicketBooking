@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../services/apiClient';
+import { DemoNotice } from '../components/DemoNotice';
 
 const registerFormSchema = z.object({
   name: z.string().trim().min(2, 'Full name must be at least 2 characters').max(120),
@@ -155,6 +156,8 @@ export function RegisterPage() {
             </Link>
           </p>
         </div>
+
+        <DemoNotice />
       </div>
     </div>
   );

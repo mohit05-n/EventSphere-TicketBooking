@@ -2,6 +2,7 @@ import { CalendarDays, LayoutDashboard, LogOut, Menu, ShieldCheck, Ticket, X } f
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { DemoNotice } from '../components/DemoNotice';
 
 export function MainLayout() {
   const { user, isAdmin, logout } = useAuth();
@@ -134,6 +135,7 @@ export function MainLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+      <DemoNotice variant="footer" />
     </div>
   );
 }
