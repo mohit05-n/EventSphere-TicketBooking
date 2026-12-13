@@ -366,15 +366,14 @@ Genuine screenshots captured from the running EventSphere application are stored
 
 ## My AI Usage
 
-- **AI Tools Used**:
-  - **ChatGPT**: Used by the applicant prior to implementation to analyze the Incubyte TDD assessment requirements and structure the master project prompt and layered architecture.
-  - **Google Antigravity**: Used during active development inside the workspace for scaffolding the npm workspace monorepo, authoring Prisma schemas/migrations, driving the Red-Green-Refactor TDD cycles, implementing backend endpoints and React UI components, writing Vitest/RTL/Playwright tests, and drafting documentation.
-- **Parts of the Project That Were AI-Assisted**:
-  - Monorepo configuration, PostgreSQL Prisma schema and check-constraint SQL, Express API layers (`controllers`, `services`, `repositories`, `validators`, `middleware`), Vitest unit and Supertest integration suites, React/Tailwind frontend pages and RTL tests, Playwright E2E scripts, OpenAPI/Postman docs, Dockerfile, CI workflow, and project documentation.
-- **How AI Suggestions Were Verified**:
-  - Every backend requirement was verified by executing Red tests first (confirming expected failures against real PostgreSQL), implementing minimal code to pass Green, checking concurrency with simultaneous Supertest requests against PostgreSQL `eventsphere_test`, and verifying linting, Prettier formatting, TypeScript strict typechecking, V8 coverage reports, production builds, Playwright E2E tests, and live browser screenshots.
-- **Advantages and Limitations of AI Assistance**:
-  - _Advantages_: Rapidly established consistent TypeScript strictness, thorough edge-case test coverage (such as simultaneous seat contention and double-cancellation guards), and cohesive full-stack integration.
-  - _Limitations_: Local environment constraints (Windows sandbox TCP restrictions, Docker Desktop daemon startup, and dependency audit tradeoffs) required iterative investigation, root-cause fixes, and careful verification of generated test expectations against real runtime behavior.
-- **Applicant Reflection & Manual Contributions**:
-  - _(To be reviewed and completed by the applicant before final submission: describe your personal review of the codebase, manual verification steps performed, any manual edits or refinements made, and key takeaways from practicing Red-Green-Refactor TDD.)_
+### Applicant Reflection & Manual Contributions
+
+Throughout this assessment, I used ChatGPT and Google Antigravity as development assistants to understand the project requirements, plan the application architecture, implement functionality, develop tests and troubleshoot technical issues.
+
+I configured the local development environment using Docker Desktop and PostgreSQL, managed the repository using Git and GitHub Desktop, and deployed the full-stack application using Render and Neon PostgreSQL.
+
+During deployment, I encountered and resolved several configuration issues, including malformed PostgreSQL connection strings, JWT secret validation and Prisma runtime database connectivity. These challenges helped me understand the differences between local development and cloud production environments.
+
+AI assistance significantly accelerated the development process, but it also highlighted the importance of validating generated solutions through actual testing, reviewing error logs and understanding the underlying application behavior.
+
+This assessment strengthened my understanding of Test-Driven Development, REST API design, authentication, database transactions, CI/CD and cloud deployment. It demonstrated how AI tools can support software engineering while maintaining transparency, accountability and a focus on software quality.
