@@ -1,0 +1,998 @@
+\# MASTER PROJECT PROMPT — INCUBYTE INTERNSHIP TDD ASSESSMENT  ## 1. Role and objective  Act as a senior full-stack software engineer, software architect, UI/UX designer, QA automation engineer, DevOps engineer and Test-Driven Development specialist.  Build a complete, professional, production-ready event ticket booking application named:  \*\*EventSphere — Event Ticket Booking System\*\*  This project is for my Incubyte Software Development Internship TDD Kata Assessment.  The objective is to demonstrate excellent software engineering, clean architecture, meaningful TDD, database management, security, Git version control, responsive frontend development, automated testing and deployment.  Build an original implementation from scratch. Do not copy an existing GitHub project or reuse code from previous assessments.  Do not only provide explanations, code snippets or implementation plans. Actually create files, install dependencies, implement the application, execute commands, run tests, debug errors and verify the project inside the current workspace.  ## 2. Autonomous execution instructions  Execute all the phases specified in this prompt sequentially.  - I authorize routine project file creation, modification, dependency installation, local testing and local Git commits within this workspace. - Do not unnecessarily stop after completing each phase. - Do not ask me whether to proceed from Red to Green or Green to Refactor. - Automatically inspect test results and continue when the appropriate conditions are satisfied. - If a command fails, investigate the actual error, fix its root cause and rerun it. - Never skip, disable or weaken a failing test merely to make the suite pass. - Respect the application's security controls and request approval when genuinely required. - Do not publish repositories, expose credentials, purchase services or modify production infrastructure without my authorization. - Never delete an existing Git history or force-push. - Inspect the existing workspace first. If a valid fresh assessment repository already exists, preserve its commits and resume from the unfinished TDD cycle. - If the workspace is empty, begin from Phase 0.  Create \`docs/DEVELOPMENT_STATUS.md\` and maintain a checklist of completed phases, test results, blockers and remaining work.  This file should allow execution to resume accurately if the conversation context or agent session limit is reached.  Continue until all locally executable requirements are implemented and verified. Clearly identify any external deployment or account-related action that requires my involvement.  ## 3. Mandatory Incubyte assessment requirements  Implement all of the following:  ### Authentication  - User registration. - User login. - JWT-based authentication. - Role-based access control. - USER and ADMIN roles. - Public registration must never grant ADMIN privileges.  ### Required REST API endpoints  Authentication:  - POST /api/auth/register - POST /api/auth/login  Protected event endpoints:  - POST /api/events — Admin only. - GET /api/events — List upcoming events. - GET /api/events/search — Search and filter events. - PUT /api/events/:id — Admin only. - DELETE /api/events/:id — Admin only.  Protected booking endpoints:  - POST /api/events/:id/book - POST /api/events/:id/add-seats — Admin only. - GET /api/bookings/me - POST /api/bookings/:id/cancel  Do not rename or omit any mandatory endpoint.  ### Mandatory business rules  1. Every event has a unique ID and unique event code. 2. Duplicate event codes must be rejected on both creation and update. 3. The ticket quantity must be a positive whole number. 4. Users cannot book more tickets than the seats available. 5. Invalid booking requests must not change seat availability. 6. Events that have already started cannot be booked. 7. Each successful booking must be persisted in PostgreSQL. 8. Store the user, event, ticket quantity, total price, booking date and booking status. 9. Calculate the total price using the ticket price at the time of booking. 10. Subsequent changes to the event price must not alter previous booking totals. 11. Only the booking owner can cancel their booking. 12. Cancellation is permitted only before the event starts. 13. Cancellation returns the appropriate number of tickets to the available seats. 14. A booking cannot be cancelled twice. 15. Booking and cancellation operations must be atomic. 16. Concurrent bookings must never oversell an event.  ## 4. Technology stack  Use the following technologies:  Frontend: - React - TypeScript - Vite - Tailwind CSS - HTML5 and CSS3 - React Router - TanStack Query - React Hook Form - Zod - Lucide React - Accessible toast notifications  Backend: - Node.js LTS - Express.js - TypeScript with strict mode - PostgreSQL - Prisma ORM - JWT - bcrypt - Zod - Helmet - Express rate limiting - Structured logging - OpenAPI and Swagger UI  Testing: - Vitest - Supertest - React Testing Library - Playwright - V8 coverage reporting  DevOps: - Docker - Docker Compose - GitHub Actions - Render - Neon PostgreSQL  Select stable, mutually compatible package versions, verify their official documentation when necessary and commit the dependency lockfile.  Do not mix incompatible versions of Prisma, Tailwind, Vite or Node.js.  Avoid unnecessary microservices, Redis, Kubernetes, payment gateways and other infrastructure unrelated to the assessment.  ## 5. Project folder structure  Use an npm workspace monorepo similar to:  \`\`\`text EventSphere/ ├── backend/ │   ├── prisma/ │   │   ├── schema.prisma │   │   ├── migrations/ │   │   └── seed.ts │   ├── src/ │   │   ├── config/ │   │   ├── controllers/ │   │   ├── services/ │   │   ├── repositories/ │   │   ├── routes/ │   │   ├── middleware/ │   │   ├── validators/ │   │   ├── errors/ │   │   ├── types/ │   │   ├── utils/ │   │   ├── app.ts │   │   └── server.ts │   ├── tests/ │   │   ├── unit/ │   │   ├── integration/ │   │   └── helpers/ │   └── package.json ├── frontend/ │   ├── public/ │   │   └── images/ │   ├── src/ │   │   ├── components/ │   │   ├── pages/ │   │   ├── layouts/ │   │   ├── features/ │   │   ├── hooks/ │   │   ├── services/ │   │   ├── contexts/ │   │   ├── types/ │   │   ├── utils/ │   │   └── App.tsx │   ├── tests/ │   └── package.json ├── e2e/ ├── docs/ │   ├── screenshots/ │   ├── test-reports/ │   ├── DEVELOPMENT_STATUS.md │   ├── ARCHITECTURE.md │   └── DEPLOYMENT.md ├── prompts/ ├── .github/ │   └── workflows/ │       └── ci.yml ├── .env.example ├── .gitignore ├── .dockerignore ├── Dockerfile ├── docker-compose.yml ├── package.json ├── package-lock.json └── README.md \`\`\`  Adapt the structure when necessary without introducing unnecessary abstractions.  Separate business logic from HTTP controllers. Keep dependencies injectable where useful for testing. Follow SOLID principles, DRY, KISS and separation of concerns.  ## 6. Non-negotiable TDD workflow  Incubyte specifically evaluates genuine Red-Green-Refactor development through Git commit history.  For each independent backend feature:  ### RED  1. Write meaningful tests before implementing the feature. 2. Run the relevant tests. 3. Verify that the new tests fail for the expected missing functionality or incorrect behavior. 4. Compilation failures, missing packages and database connection errors are not acceptable evidence of Red. 5. Confirm that previously completed functionality still passes. 6. Commit the failing tests before implementing the feature.  ### GREEN  1. Implement only the functionality required to satisfy the tests. 2. Run the targeted tests. 3. Run the existing regression suite. 4. Confirm all expected tests pass. 5. Commit the working implementation.  ### REFACTOR  1. Review readability, duplication, naming, complexity and architecture. 2. Refactor where there is a genuine improvement. 3. Rerun the complete affected test suite. 4. Commit the improvements. 5. If no refactor is necessary, document that decision instead of manufacturing unnecessary changes.  Automatically continue to the next TDD cycle after verification.  Never implement all features first and generate tests afterward.  Never fabricate test outputs, Git timestamps, commit history or coverage results.  Do not manufacture Red commits retrospectively.  Maintain a TDD evidence table inside \`docs/DEVELOPMENT_STATUS.md\` containing:  - Cycle name. - Tests added. - Expected Red failure. - Actual test result. - Red commit hash. - Green commit hash. - Refactor commit hash, if applicable. - Final test status.  ## 7. AI co-authorship and Git requirements  Every commit involving AI assistance must include the appropriate AI co-author trailer.  For Antigravity-assisted commits, use the following descriptive trailer unless the actual tool supplies a different documented identity:  \`\`\`text Co-authored-by: Google Antigravity \<antigravity\@users.noreply.github.com> \`\`\`  For commits materially using the ChatGPT-generated architecture or master prompt, additionally include:  \`\`\`text Co-authored-by: ChatGPT \<chatgpt\@users.noreply.github.com> \`\`\`  Follow Incubyte's specified formatting with blank lines before the co-author trailers.  Example commit:  \`\`\`text test(auth): add failing registration integration tests  Verified that registration tests fail because the endpoint has not yet been implemented.   Co-authored-by: Google Antigravity \<antigravity\@users.noreply.github.com> \`\`\`  Use descriptive conventional commit messages.  Examples:  \`\`\`text chore: initialize project and testing infrastructure test(auth): add failing registration tests feat(auth): implement secure registration refactor(auth): extract password hashing logic test(events): define unique event code behavior feat(events): implement admin event creation test(bookings): define concurrent booking constraints feat(bookings): implement atomic seat allocation \`\`\`  Inspect staged changes before every commit.  Do not commit credentials, environment files containing secrets, node_modules, personal information, unnecessary generated artifacts or database dumps.  Do not squash the Red-Green-Refactor history.  The repository must be newly created for this assessment, with its first commit dated after receiving the assessment.  ## PHASE 0 — Workspace and infrastructure setup  Inspect the existing workspace.  If starting from scratch:  1. Initialize Git with main as the default branch. 2. Initialize npm workspaces. 3. Create the frontend and backend applications. 4. Configure TypeScript strict mode. 5. Configure ESLint and Prettier. 6. Configure Vitest and Supertest. 7. Configure React Testing Library. 8. Configure Playwright. 9. Create \`.gitignore\`. 10. Create \`.env.example\`. 11. Create Docker Compose configuration. 12. Configure PostgreSQL for development. 13. Configure an independent PostgreSQL test database. 14. Create the initial README. 15. Create the prompts directory and a file explaining how to add genuine exported chat histories. 16. Configure root-level npm commands.  Provide the following root-level commands:  \`\`\`text npm run dev npm run build npm run start npm run lint npm run typecheck npm run format:check npm test npm run test:unit npm run test:integration npm run test:coverage npm run test:e2e npm run db:generate npm run db:migrate npm run db:migrate:deploy npm run db:seed \`\`\`  Ensure scripts work on Windows PowerShell and Linux environments.  Create a basic Express application with GET /api/health.  Keep app creation separate from the HTTP server startup so Supertest can test the application directly.  Verify PostgreSQL connectivity and the testing infrastructure.  Make the initial infrastructure commit.  ## PHASE 1 — Database architecture  Use PostgreSQL, not an in-memory database.  Create Prisma models and appropriate migrations.  ### User  Fields:  - id: UUID primary key - name - email: unique - passwordHash - role: USER or ADMIN - createdAt - updatedAt  Normalize email addresses consistently.  ### Event  Fields:  - id: UUID primary key - eventCode: unique - name - description - venue - category - dateTime - ticketPrice - seatsAvailable - totalSeats - imageUrl: optional - deletedAt: optional, for soft deletion - createdAt - updatedAt  Use exact decimal values or integer minor currency units for money. Never use floating-point arithmetic for booking totals.  Normalize event codes consistently.  ### Booking  Fields:  - id: UUID primary key - userId - eventId - tickets - pricePerTicket - totalPrice - bookedAt - status: CONFIRMED or CANCELLED - cancelledAt: optional - event snapshot fields where needed to preserve history  Define appropriate foreign keys, indexes, database uniqueness and check constraints.  Ensure:  - Seats cannot become negative. - Available seats cannot exceed total capacity. - Ticket counts must be positive. - Money values cannot be negative. - Booking records are retained when events are deleted.  Use UTC for stored timestamps and properly convert them for frontend display.  Implement migrations and a separate, guarded test database setup.  Tests must never truncate or reset a development or production database.  Create an idempotent seed script with fictional event data and local demo accounts.  Use dates relative to the date of seeding so demo events remain bookable.  Production administrator creation must use explicitly provided secure credentials. Never create a publicly known production admin password.  ## PHASE 2 — Authentication and authorization  ### TDD Cycle 1: Registration  Write and run failing tests for:  - Successful registration. - Duplicate email rejection. - Case-insensitive duplicate email. - Invalid email. - Missing fields. - Weak password. - Password hashing. - Password hash never appearing in responses. - Registration request containing ADMIN role being rejected. - Concurrent registrations using the same email.  Implement POST /api/auth/register only after the Red tests are committed.  Return an appropriate 201 response for successful registration.  ### TDD Cycle 2: Login  Test:  - Valid credentials. - Incorrect password. - Nonexistent account. - Invalid request body. - JWT generation. - JWT expiration. - Generic invalid-credential messages.  Implement POST /api/auth/login.  Never expose whether a particular account exists through different login error messages.  ### TDD Cycle 3: JWT and RBAC  Test:  - Missing token. - Invalid token. - Expired token. - Valid token. - USER denied access to administrator endpoints. - ADMIN granted access. - Forged token rejected. - Role escalation attempts rejected.  Implement reusable authentication and authorization middleware.  Use short-lived signed JWTs with a strong environment-provided secret and explicit algorithm verification.  Check current authorization against server-controlled user data where necessary.  Use standard HTTP statuses:  - 400: Validation error. - 401: Authentication failure. - 403: Authorization failure. - 404: Resource not found. - 409: Business rule conflict. - 429: Rate limit exceeded.  Use a consistent JSON error structure with an error code and understandable message.  Never expose stack traces in production.  ## PHASE 3 — Event management  Perform a separate Red-Green-Refactor cycle for each feature.  ### Cycle 4: Event creation  Implement POST /api/events.  Test:  - Administrator can create an event. - Normal user cannot create an event. - Unauthenticated request is rejected. - Missing required fields. - Invalid ticket price. - Invalid seat capacity. - Invalid date. - Duplicate event code. - Concurrent creation using duplicate event codes.  Create events with sensible initial capacity and validate all fields.  ### Cycle 5: Upcoming events  Implement GET /api/events.  Test:  - Upcoming events are returned. - Past events are excluded. - Deleted events are excluded. - Sold-out upcoming events remain visible. - Results are sorted by event date. - Authentication is required.  ### Cycle 6: Event update  Implement PUT /api/events/:id.  Test:  - Administrator can update details. - Normal user cannot update. - Nonexistent event. - Duplicate event code belonging to another event. - Updating an event without changing its own code. - Invalid dates and prices. - Existing booking totals remain unchanged. - Capacity invariants are preserved.  Do not allow arbitrary seat availability overwrites that invalidate existing bookings.  Use the dedicated add-seats endpoint for adding capacity.  ### Cycle 7: Event deletion  Implement DELETE /api/events/:id.  Use documented soft deletion to preserve booking history.  Reject deletion of an event that still has confirmed bookings with a clear conflict message, rather than silently invalidating customer bookings.  Test administrator access, missing event, successful deletion, exclusion from event searches and protection of existing booking records.  Document this as a deliberate business rule extension.  ## PHASE 4 — Search and filtering  ### Cycle 8: Event search  Implement:  GET /api/events/search  Support query parameters:  \`\`\`text name venue category startDate endDate minPrice maxPrice page limit \`\`\`  Support multiple filters together.  Use case-insensitive name and venue searches.  Test:  - Name search. - Venue search. - Category filter. - Date range filter. - Price range filter. - Combined filters. - Empty results. - Invalid dates. - Reversed date range. - Negative prices. - Invalid price range. - Pagination. - Exclusion of past and deleted events.  Ensure \`/api/events/search\` is routed correctly rather than treated as an event ID.  ## PHASE 5 — Ticket booking  ### Cycle 9: Booking business logic  Implement:  POST /api/events/:id/book  Request body:  \`\`\`json {   "tickets": 2 } \`\`\`  Write failing tests first for:  - Successful booking. - Correct decrease in available seats. - Correct price calculation. - Booking stored in PostgreSQL. - Booking associated with authenticated user. - Zero tickets. - Negative tickets. - Decimal tickets. - Missing ticket quantity. - Non-numeric quantity. - Insufficient seats. - Sold-out events. - Past events. - Event starting exactly at the current time. - Deleted events. - Nonexistent event. - Invalid booking leaves available seats unchanged. - Existing booking prices remain unchanged after event price updates.  ### Cycle 10: Concurrency and transaction safety  Write integration tests that send simultaneous requests competing for the remaining seats.  Example:  - Event has five available seats. - Two users simultaneously request four seats each. - Only one request should succeed. - Remaining seats must be one. - Only one confirmed booking should exist.  Implement atomic booking using a PostgreSQL transaction with appropriate conditional updates, locking or serializable transaction handling.  Handle transaction conflicts safely with bounded retries where necessary.  Use database-level protections rather than relying only on frontend checks or an in-process mutex.  If booking creation fails, the seat deduction must roll back.  Test the concurrency behavior using real PostgreSQL connections.  ## PHASE 6 — Booking management and cancellation  ### Cycle 11: My bookings  Implement:  GET /api/bookings/me  Return only bookings belonging to the authenticated user.  Include event information, booking status, ticket quantity, price and timestamps.  Test user isolation and cancelled booking visibility.  ### Cycle 12: Booking cancellation  Implement:  POST /api/bookings/:id/cancel  Test:  - Booking owner can cancel. - Seats are restored. - Booking becomes CANCELLED. - Other users cannot cancel the booking. - Cancellation after the event starts is rejected. - Cancellation at the event start time is rejected. - Second cancellation is rejected. - Nonexistent booking. - Cancellation failure leaves database unchanged. - Two simultaneous cancellation requests cannot restore seats twice.  Implement cancellation as a single atomic transaction.  ### Cycle 13: Add seats  Implement:  POST /api/events/:id/add-seats  Request body:  \`\`\`json {   "seats": 50 } \`\`\`  Test:  - Administrator can add seats. - Normal user cannot add seats. - Zero, negative and fractional values rejected. - Nonexistent event rejected. - Total capacity and available seats increase correctly. - Concurrent additions preserve correct capacity. - Concurrent booking, cancellation and capacity updates maintain valid seat counts.  Run the complete backend regression suite.  ## PHASE 7 — Professional frontend design  Create a visually appealing, modern SaaS-style event booking platform.  Brand name: EventSphere.  Tagline: Discover. Book. Experience.  ### Visual design  Use:  - Deep navy and slate text. - Indigo and violet primary accents. - Clean white and subtle neutral backgrounds. - Green for confirmed bookings and available seats. - Red for cancellation and destructive actions. - Consistent spacing and typography. - Professional event cards. - Subtle shadows. - Restrained animations. - Rounded components. - Lucide icons. - Responsive layouts.  Use original CSS-based category artwork or properly licensed event images stored locally. Document image sources if applicable.  Avoid excessive gradients, generic AI-generated layouts, oversized empty sections and unnecessary animations.  ### Required pages  1. Login page. 2. Registration page. 3. Events dashboard. 4. Event details page or modal. 5. Booking confirmation interface. 6. My Bookings page. 7. Admin dashboard. 8. Admin event management page. 9. Not Found page.  ### Login and registration  Create professional forms with:  - Email and password. - Name for registration. - Password visibility toggle. - Validation messages. - Loading states. - Error notifications. - Responsive layout. - Proper input labels.  Integrate with the real authentication API.  Use a secure, documented token-handling strategy. Prefer short-lived bearer tokens held in memory. If session persistence is implemented, explain and test its security tradeoffs.  Never store authentication secrets in frontend environment variables.  ### Event dashboard  Create a modern navigation header containing:  - EventSphere logo. - Explore Events. - My Bookings. - Admin Dashboard, visible only to administrators. - User profile. - Logout.  Include a compact hero section:  "Discover experiences worth remembering."  Create category filters for:  - All Events. - Music. - Technology. - Sports. - Conference. - Theatre. - Workshops.  Display each event card with:  - Event image or category artwork. - Event name. - Event code where appropriate. - Venue. - Date and time. - Category badge. - Ticket price. - Available seats. - Book Tickets button.  Include search and filters for name, venue, category, date and price.  Use debounced searches, loading skeletons, empty states, error states and pagination when appropriate.  Connect all searches to the actual backend.  ### Booking dialog  Create an accessible booking modal containing:  - Event summary. - Available seats. - Ticket quantity selector. - Increment and decrement controls. - Price per ticket. - Automatically calculated total. - Confirm Booking button.  Disable booking for sold-out or already-started events.  Prevent duplicate submissions while requests are processing.  Handle concurrent seat availability changes gracefully and refresh the affected event data.  After success, display a confirmation and refresh both events and My Bookings.  Never claim that a payment was processed. This application handles ticket reservations, not real payment processing.  ### My Bookings  Show:  - Booking reference. - Event name. - Venue. - Event date and time. - Number of tickets. - Total price. - Booking date. - Confirmed or Cancelled status. - Cancel Booking button where permitted.  Display booking history clearly.  Create a cancellation confirmation dialog and refresh seat availability after cancellation.  ## PHASE 8 — Admin dashboard  Create a separate, professional admin layout with a sidebar.  Navigation:  - Overview. - Manage Events. - Create Event. - Explore Events. - Logout.  Dashboard summary cards:  - Upcoming events. - Available seats. - Total event capacity. - Sold-out events.  Any additional booking analytics must use actual authorized server data. Do not display invented statistics.  Create an event management table showing:  - Event code. - Event name. - Category. - Venue. - Date. - Ticket price. - Total capacity. - Available seats. - Status. - Actions.  Actions:  - Edit event. - Delete event. - Add seats.  Implement forms with validation, confirmation dialogs, accessible feedback and actual API integration.  Create protected frontend routes.  Remember that frontend route protection is not a substitute for backend authorization.  ## PHASE 9 — Frontend and end-to-end testing  Write component tests before implementing important new frontend behavior wherever practical.  Test:  - Registration form validation. - Login form behavior. - Authentication errors. - Protected routes. - Event search. - Event filtering. - Sold-out booking button. - Past event booking restrictions. - Ticket quantity controls. - Total price calculation. - Successful booking. - Booking cancellation. - Admin-only navigation. - Admin event forms. - Loading, empty and error states.  Configure Playwright for end-to-end testing.  Required E2E scenarios:  1. Register and log in as a new user. 2. Browse upcoming events. 3. Search by event name. 4. Filter by category. 5. Book two tickets. 6. Verify the available seats decrease by two. 7. Open My Bookings. 8. Verify the correct booking total. 9. Cancel the booking. 10. Verify available seats are restored. 11. Confirm cancelled bookings cannot be cancelled again. 12. Log in as an administrator. 13. Create an event. 14. Edit the event. 15. Add seats. 16. Delete an eligible event. 17. Verify a normal user cannot perform admin operations.  Use isolated test fixtures and deterministic dates.  Test desktop and mobile layouts.  Run the complete suite and generate genuine test reports.  Aim for at least 90% backend line coverage and 80% frontend line coverage, with meaningful branch coverage. Treat these as engineering targets, not Incubyte-mandated percentages.  Do not exclude important files merely to inflate coverage.  Report actual achieved coverage.  ## PHASE 10 — Security, reliability and clean code audit  Perform a complete audit for:  - Authentication bypass. - JWT manipulation. - Privilege escalation. - Insecure direct object references. - SQL injection. - Cross-site scripting. - Unsafe input handling. - Password exposure. - Hardcoded credentials. - Race conditions. - Double cancellation. - Overselling. - Incorrect monetary calculations. - Invalid date handling. - Broken database constraints. - Missing error handling. - Excessive logging of personal information. - Dependency vulnerabilities.  Configure:  - Helmet. - Appropriate CORS policy for development. - Same-origin frontend/API communication in production. - Request body limits. - Authentication endpoint rate limiting. - Environment variable validation. - Graceful shutdown. - Structured logs. - Centralized error handling. - Liveness and database readiness checks.  Avoid exposing secrets, stack traces or sensitive request fields in logs.  Run dependency audits. Review vulnerabilities individually rather than blindly forcing incompatible package upgrades.  Review all code for unnecessary duplication, unused imports, dead code, excessive abstraction and inconsistent naming.  Fix genuine problems and rerun tests.  ## PHASE 11 — Swagger and API documentation  Generate accurate OpenAPI documentation for every mandatory endpoint.  Include:  - Request bodies. - Query parameters. - Authentication requirements. - Response schemas. - Successful response examples. - Validation errors. - Authorization errors. - Business rule conflicts.  Expose Swagger UI at \`/api/docs\` when enabled.  Document all business rules and implementation decisions.  Generate a Postman collection with variables for the base URL and access token.  Do not include real credentials or tokens in the collection.  ## PHASE 12 — Docker and CI/CD  Create a production-ready multi-stage Dockerfile.  Production architecture:  - Build the React frontend. - Compile the TypeScript backend. - Serve the compiled React frontend through Express. - Serve all API routes under \`/api\`. - Use same-origin API calls in production. - Implement SPA fallback routing without accidentally intercepting API errors. - Bind Express to \`0.0.0.0\` and the environment-provided PORT. - Run Prisma production migrations using an appropriate documented deployment step. - Do not automatically run destructive migrations or demo seeds in production.  Create Docker Compose services for local application development and PostgreSQL.  Ensure persistent database storage and health checks.  Create \`.github/workflows/ci.yml\`.  CI must:  1. Check out the repository. 2. Install the selected Node.js LTS version. 3. Install dependencies using npm ci. 4. Start an isolated PostgreSQL service. 5. Generate Prisma Client. 6. Apply test database migrations. 7. Run lint checks. 8. Run formatting checks. 9. Run TypeScript type checking. 10. Run unit tests. 11. Run integration tests. 12. Generate coverage reports. 13. Build the frontend and backend. 14. Install Playwright browsers. 15. Run E2E tests. 16. Upload test and coverage artifacts.  Configure CI for pushes and pull requests.  Ensure all steps use actual project commands.  Do not introduce a workflow that reports success when tests fail.  ## PHASE 13 — Application deployment  Prepare the project for deployment using Render Web Service and Neon PostgreSQL.  Use one Render service to host both the React frontend and Express backend.  Create deployment configuration and detailed instructions in \`docs/DEPLOYMENT.md\`.  Environment variables should include:  \`\`\`text NODE_ENV PORT DATABASE_URL JWT_SECRET JWT_EXPIRES_IN \`\`\`  If separate direct database connectivity is required by the selected Prisma version, support the appropriate migration connection configuration.  Create a secure, idempotent administrative bootstrap command.  Create a separate demo event seed command.  Provide instructions for:  - Creating a Neon PostgreSQL project. - Obtaining the database connection string. - Configuring TLS. - Creating a GitHub repository. - Connecting the repository to Render. - Selecting Docker runtime. - Configuring environment variables. - Running migrations. - Configuring the health check endpoint. - Deploying the application. - Creating an administrator securely. - Seeding fictional demo events. - Testing the deployed application.  Never ask me to paste secrets into the AI chat.  Never commit or print actual deployment credentials.  If authenticated external accounts are unavailable, complete all local deployment preparations and provide the exact remaining manual steps.  Never invent a deployed URL or claim that deployment succeeded without verifying it.  ## PHASE 14 — Seed realistic demo data  Create at least 12 fictional event examples across different categories.  Examples:  - Cloud Engineering Summit. - JavaScript Developers Conference. - Startup Founders Meetup. - Live Music Festival. - AI and Machine Learning Workshop. - National Football Championship. - Theatre and Performing Arts Evening. - DevOps Automation Bootcamp. - Design and Innovation Expo. - Cybersecurity Conference. - Technology Career Fair. - Digital Photography Workshop.  Use plausible fictional venues and future dates.  Display prices in Indian rupees consistently.  Create a mixture of:  - Available events. - Limited-seat events. - Sold-out events. - Different categories. - Different ticket prices.  Keep local demo users distinct from production administrators.  Demo seed scripts must be idempotent and must not overwrite genuine bookings or reset existing capacity.  ## PHASE 15 — README and assessment deliverables  Create a comprehensive, professional README.md.  Include:  1. Project name and overview. 2. Problem statement. 3. Application features. 4. Technology stack. 5. Architecture diagram using Mermaid. 6. Database ER diagram. 7. Folder structure. 8. Prerequisites. 9. Exact local installation commands. 10. Environment variable setup. 11. PostgreSQL setup. 12. Docker setup. 13. Database migration commands. 14. Demo seed commands. 15. Frontend and backend startup. 16. API endpoint table. 17. Authentication and role-based access control. 18. Booking and cancellation business rules. 19. Transaction and concurrency strategy. 20. TDD development approach. 21. Examples of genuine Red-Green-Refactor commits. 22. Test commands and actual coverage results. 23. CI/CD workflow. 24. Deployment instructions. 25. Actual live application link if deployed. 26. Application screenshots. 27. Known limitations and future improvements. 28. Mandatory section titled exactly "My AI Usage".  ### Mandatory My AI Usage section  Accurately document:  - ChatGPT was used to understand the assessment and prepare the project architecture and master development prompt. - Google Antigravity was used for AI-assisted development, testing, debugging and implementation, to the extent actually performed. - Any other AI tools genuinely used. - Which parts of the project were AI-assisted. - How AI suggestions were verified. - The advantages and limitations of AI assistance. - The applicant's own reflection and manual contributions.  Leave personal reflections for me to review and complete. Do not falsely claim I manually wrote or reviewed code that I have not actually reviewed.  ### Mandatory AI chat history  Create the \`prompts/\` directory in the repository root.  Include every actual AI conversation used for this assessment, exactly as exported or saved by the relevant tool.  Acceptable files include:  - Original ChatGPT exports. - Original Antigravity session exports. - Complete conversation copies when exports are unavailable. - Genuine public share links where appropriate.  Do not summarize, paraphrase, edit, fabricate or convert conversation exports.  Only redact credentials, personal information and local file paths as permitted by the assessment.  Do not create invented conversations.  If you cannot export the current session yourself, explicitly identify that as a manual submission requirement.  ### Mandatory test reports  Generate:  - Backend test results. - Frontend test results. - Integration test results. - E2E test results. - Coverage summary. - A human-readable test report.  Store appropriate reports in \`docs/test-reports/\`.  Include test execution date, environment, tested commit hash, actual pass/fail counts and coverage.  ### Mandatory screenshots  Start the real application and capture actual screenshots of:  - Login. - Registration. - Events dashboard. - Search and filters. - Booking dialog. - Successful booking. - My Bookings. - Admin dashboard. - Event creation. - Event management. - Mobile responsive view.  Use the browser or Playwright to capture actual running application screenshots.  Store them inside \`docs/screenshots/\`.  Do not generate artificial application screenshots or mockups and present them as the running project.  ## PHASE 16 — Final verification  Perform a full clean-environment verification.  Check:  - All dependencies install successfully. - PostgreSQL starts successfully. - Database migrations apply. - Demo seed works. - Backend starts successfully. - Frontend starts successfully. - Production build completes. - All mandatory API endpoints exist. - All required business rules are implemented. - Authentication works. - Authorization works. - Admin functionality works. - Booking and cancellation work. - Concurrent operations preserve seat availability. - All tests pass. - Coverage is generated. - Docker image builds and runs. - GitHub Actions configuration is valid. - README commands match actual project commands. - Screenshots show the real application. - Git commits contain correct AI co-authorship trailers. - No secrets are tracked. - No essential project files are missing.  Run the appropriate commands, including:  \`\`\`text npm ci npm run lint npm run format:check npm run typecheck npm test npm run test:coverage npm run build npm run test:e2e git status git log --oneline \`\`\`  Also run a Docker build and application smoke test.  If a verification step fails, fix the issue and rerun it before marking the project complete.  Never report an unexecuted command as successful.  ## PHASE 17 — Final delivery report  At completion, provide a detailed summary containing:  - Project status. - Implemented features. - Completed phases. - Mandatory requirement compliance. - Backend test counts. - Frontend test counts. - E2E test counts. - Actual coverage percentages. - Git commit summary. - Local application URL. - Swagger URL. - Deployment status. - Known limitations. - Any remaining manual actions. - File paths for test reports and screenshots.  Provide the exact commands needed to run the completed application.  Also create \`docs/INTERVIEW_GUIDE.md\` explaining:  - Project architecture. - Why the selected technology stack was chosen. - Red-Green-Refactor with examples from the actual repository. - JWT authentication. - Role-based access control. - Database relationships. - Duplicate event code handling. - Booking transaction logic. - Concurrent booking prevention. - Double cancellation prevention. - Historical price preservation. - Testing strategy. - Docker implementation. - CI/CD workflow. - Deployment architecture. - Security decisions. - Genuine AI contributions.  Make the explanations easy enough for me to understand and discuss confidently in a technical interview.  ## FINAL INSTRUCTION  Begin executing immediately.  Do not stop after generating the implementation plan.  Do not stop after each successful Red-Green-Refactor cycle merely to ask whether to continue.  Complete all possible phases in order, perform real verification and maintain genuine Git history.  If an external account, permission, credential or environment limitation prevents a step, record the blocker and continue with other independent tasks.  Prioritize correctness, simplicity, meaningful tests, maintainability, security and assessment compliance over unnecessary features.  Start by inspecting the workspace and determining whether to begin from Phase 0 or resume the current TDD cycle.
+
+Installing workspace dependencies (`npm install`) for EventSphere and checking background setup.
+
+Installing workspace npm dependencies outside the network sandbox and waiting for completion.
+
+Starting Docker Desktop to launch the isolated development and test PostgreSQL databases.
+
+Waiting for Docker Desktop and the PostgreSQL development and test containers to finish starting.
+
+Generating Prisma Client for the PostgreSQL schema.
+
+Running Cycle 4 Red event creation tests and verifying regression suite.
+
+Running Cycle 4 Green verification checks and test suite.
+
+Running Cycle 5 Red upcoming events tests and verifying regression suite.
+
+Verifying Cycle 5 Green test suite completion.
+
+Running Cycle 6 Red event update tests and verifying regression suite.
+
+Verifying Cycle 6 Green test suite completion. End of turn.
+
+Verifying Cycle 6 Refactor test suite completion. End of turn.
+
+Running Cycle 7 Red event deletion tests and verifying regression suite. End of turn.
+
+Verifying Cycle 7 Green test suite completion. End of turn.restore_session_context? No, just end turn cleanly.
+
+Running Cycle 8 Red event search tests and verifying regression suite. End of turn.
+
+Verifying Cycle 8 Green test suite completion. End of turn.
+
+Running Cycle 9 Red booking tests and verifying regression suite. End of turn.
+
+Verifying Cycle 9 Green test suite completion. End of turn.
+
+Verifying Cycle 10 concurrency and transaction retry test suite. End of turn.restore_session_context? No, wait for wakeup.
+
+Running Cycle 11 Red My Bookings tests and verifying booking regression tests. End of turn.
+
+Verifying Cycle 11 Green test suite completion. End of turn.
+
+Running Cycle 12 Red booking cancellation tests and verifying regression suite. End of turn.
+
+Verifying Cycle 12 Green test suite completion. End of turn.
+
+Running Cycle 13 Red add-seats tests and verifying regression tests. End of turn.
+
+Running Cycle 13 Green full regression suite and generating backend V8 coverage report. End of turn.
+
+Running backend test suite for event detail and admin listing endpoints. End of turn.
+
+Running frontend React Testing Library suite, V8 coverage report, and production build. End of turn.
+
+Running frontend RTL tests and coverage report. End of turn.restore_session_context? No, wait.
+
+Verifying frontend lint, typecheck, React Testing Library tests, and production build. End of turn.restore_session_context? Wait for wakeup. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T10:50:32Z sender=[REDACTED_SESSION_ID_1]/task-728 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-728" finished with result: Duration: 20s Command exited with code 0.
+
+Command output:
+
+> eventsphere\@1.0.0 format prettier --write .
+
+.prettierrc 28ms (unchanged) backend/package.json 2ms (unchanged) backend/prisma/bootstrap-admin.ts 49ms (unchanged) backend/prisma/seed.ts 34ms (unchanged) backend/scripts/migrate-test-db.mjs 13ms (unchanged) backend/scripts/prisma-with-env.mjs 6ms (unchanged) backend/src/app.ts 14ms (unchanged) backend/src/config/env.ts 18ms (unchanged) backend/src/config/logger.ts 3ms (unchanged) backend/src/config/prisma.ts 5ms (unchanged) backend/src/controllers/auth.controller.ts 9ms (unchanged) backend/src/controllers/booking.controller.ts 7ms (unchanged) backend/src/controllers/event.controller.ts 9ms (unchanged) backend/src/errors/AppError.ts 6ms (unchanged) backend/src/middleware/auth.middleware.ts 6ms (unchanged) backend/src/middleware/errorHandler.ts 9ms (unchanged) backend/src/repositories/booking.repository.ts 5ms (unchanged) backend/src/repositories/event.repository.ts 17ms (unchanged) backend/src/repositories/user.repository.ts 4ms (unchanged) backend/src/routes/admin.routes.ts 6ms (unchanged) backend/src/routes/auth.routes.ts 4ms (unchanged) backend/src/routes/booking.routes.ts 2ms (unchanged) backend/src/routes/event.routes.ts 3ms (unchanged) backend/src/server.ts 4ms (unchanged) backend/src/services/auth.service.ts 6ms (unchanged) backend/src/services/booking.service.ts 13ms (unchanged) backend/src/services/event.service.ts 17ms (unchanged) backend/src/types/express.d.ts 2ms (unchanged) backend/src/utils/jwt.ts 5ms (unchanged) backend/src/utils/money.ts 3ms (unchanged) backend/src/utils/normalization.ts 2ms (unchanged) backend/src/utils/password.ts 2ms (unchanged) backend/src/utils/transaction.ts 3ms (unchanged) backend/src/validators/auth.validator.ts 4ms (unchanged) backend/src/validators/booking.validator.ts 3ms (unchanged) backend/src/validators/event.validator.ts 16ms (unchanged) backend/tests/helpers/authHelpers.ts 4ms (unchanged) backend/tests/helpers/integrationSetup.ts 3ms (unchanged) backend/tests/helpers/testDb.ts 3ms (unchanged) backend/tests/integration/auth-login.test.ts 6ms (unchanged) backend/tests/integration/auth-rbac.test.ts 16ms (unchanged) backend/tests/integration/auth-register.test.ts 19ms (unchanged) backend/tests/integration/bookings-cancel.test.ts 21ms (unchanged) backend/tests/integration/bookings-concurrency.test.ts 22ms (unchanged) backend/tests/integration/bookings-create.test.ts 25ms (unchanged) backend/tests/integration/bookings-me.test.ts 8ms (unchanged) backend/tests/integration/database-constraints.test.ts 4ms (unchanged) backend/tests/integration/events-add-seats.test.ts 12ms (unchanged) backend/tests/integration/events-admin-details.test.ts 8ms (unchanged) backend/tests/integration/events-create.test.ts 14ms (unchanged) backend/tests/integration/events-delete.test.ts 13ms (unchanged) backend/tests/integration/events-list.test.ts 5ms (unchanged) backend/tests/integration/events-search.test.ts 12ms (unchanged) backend/tests/integration/events-update.test.ts 14ms (unchanged) backend/tests/unit/health.test.ts 4ms (unchanged) backend/tests/unit/money-normalization.test.ts 3ms (unchanged) backend/tests/unit/transaction.test.ts 3ms (unchanged) backend/tsconfig.build.json 2ms (unchanged) backend/tsconfig.json 2ms (unchanged) backend/vitest.config.ts 1ms (unchanged) backend/vitest.coverage.config.ts 1ms (unchanged) backend/vitest.integration.config.ts 1ms (unchanged) docker-compose.yml 11ms (unchanged) e2e/smoke.spec.ts 1ms (unchanged) eslint.config.mjs 4ms (unchanged) frontend/index.html 23ms (unchanged) frontend/package.json 2ms (unchanged) frontend/postcss.config.js 1ms (unchanged) frontend/src/App.tsx 7ms (unchanged) frontend/src/components/AddSeatsModal.tsx 8ms (unchanged) frontend/src/components/BookingDialog.tsx 14ms (unchanged) frontend/src/components/CancelBookingDialog.tsx 6ms (unchanged) frontend/src/components/CategoryArtwork.tsx 4ms (unchanged) frontend/src/components/DeleteEventModal.tsx 5ms (unchanged) frontend/src/components/EventFormModal.tsx 18ms (unchanged) frontend/src/components/ProtectedRoute.tsx 4ms (unchanged) frontend/src/contexts/AuthContext.tsx 6ms (unchanged) frontend/src/contexts/authContextObject.ts 2ms (unchanged) frontend/src/hooks/useAuth.ts 2ms (unchanged) frontend/src/hooks/useDebounce.ts 3ms (unchanged) frontend/src/index.css 17ms (unchanged) frontend/src/layouts/AdminLayout.tsx 8ms (unchanged) frontend/src/layouts/MainLayout.tsx 8ms (unchanged) frontend/src/main.tsx 2ms (unchanged) frontend/src/pages/AdminCreateEventPage.tsx 15ms (unchanged) frontend/src/pages/AdminEventsPage.tsx 14ms (unchanged) frontend/src/pages/AdminOverviewPage.tsx 5ms (unchanged) frontend/src/pages/EventDetailsPage.tsx 12ms (unchanged) frontend/src/pages/EventsDashboardPage.tsx 19ms (unchanged) frontend/src/pages/LoginPage.tsx 7ms (unchanged) frontend/src/pages/MyBookingsPage.tsx 12ms (unchanged) frontend/src/pages/NotFoundPage.tsx 4ms (unchanged) frontend/src/pages/RegisterPage.tsx 8ms (unchanged) frontend/src/services/adminApi.ts 4ms (unchanged) frontend/src/services/apiClient.ts 4ms (unchanged) frontend/src/services/authApi.ts 3ms (unchanged) frontend/src/services/bookingsApi.ts 4ms (unchanged) frontend/src/services/eventsApi.ts 6ms (unchanged) frontend/src/types/api.ts 4ms (unchanged) frontend/src/utils/categories.ts 4ms (unchanged) frontend/src/utils/format.ts 4ms (unchanged) frontend/src/utils/queryClient.ts 2ms (unchanged) frontend/tests/AdminDashboard.test.tsx 7ms (unchanged) frontend/tests/App.test.tsx 3ms (unchanged) frontend/tests/AuthPages.test.tsx 9ms (unchanged) frontend/tests/BookingDialog.test.tsx 5ms (unchanged) frontend/tests/EventDetailsAndApi.test.tsx 14ms (unchanged) frontend/tests/EventsDashboard.test.tsx 7ms (unchanged) frontend/tests/MyBookings.test.tsx 4ms (unchanged) frontend/tests/ProtectedRoutes.test.tsx 5ms (unchanged) frontend/tests/setup.ts 1ms (unchanged) frontend/tests/testUtils.tsx 3ms (unchanged) frontend/tsconfig.app.json 1ms (unchanged) frontend/tsconfig.json 1ms (unchanged) frontend/tsconfig.node.json 1ms (unchanged) frontend/vite.config.ts 1ms (unchanged) frontend/vitest.config.ts 1ms (unchanged) package.json 1ms (unchanged) playwright.config.ts 2ms (unchanged) README.md 26ms (unchanged)
+
+> eventsphere\@1.0.0 lint eslint .
+
+> eventsphere\@1.0.0 typecheck npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend
+
+> @eventsphere/backend\@1.0.0 typecheck tsc --noEmit -p tsconfig.json
+
+> @eventsphere/frontend\@1.0.0 typecheck tsc --noEmit -p tsconfig.app.json
+
+> @eventsphere/frontend\@1.0.0 test vitest run
+
+RUN  v2.1.9 [REDACTED_WORKSPACE_PATH]/frontend
+
+✓ tests/App.test.tsx (1 test) 48ms ✓ tests/MyBookings.test.tsx (1 test) 549ms ✓ tests/BookingDialog.test.tsx (1 test) 496ms ✓ tests/EventsDashboard.test.tsx (3 tests) 795ms ✓ tests/AdminDashboard.test.tsx (2 tests) 1044ms ✓ tests/EventDetailsAndApi.test.tsx (4 tests) 1280ms ✓ tests/ProtectedRoutes.test.tsx (4 tests) 1721ms ✓ tests/AuthPages.test.tsx (3 tests) 1848ms
+
+Test Files  8 passed (8) Tests  19 passed (19) Start at  16:20:17 Duration  10.92s (transform 1.15s, setup 6.72s, collect 11.49s, tests 7.78s, environment 33.42s, prepare 2.67s)
+
+> eventsphere\@1.0.0 build npm run build --workspace=frontend && npm run build --workspace=backend
+
+> @eventsphere/frontend\@1.0.0 build tsc -b && vite build
+
+vite v6.4.6 building for production... transforming... ✓ 1668 modules transformed. rendering chunks... computing gzip size... dist/index.html                   0.48 kB │ gzip:   0.32 kB dist/assets/index-DIMjnHJn.css   25.32 kB │ gzip:   5.22 kB dist/assets/index-DWg1hVlL.js   429.42 kB │ gzip: 120.25 kB ✓ built in 5.28s
+
+> @eventsphere/backend\@1.0.0 build tsc -p tsconfig.build.json
+
+Log: [REDACTED_USER_PATH]/.gemini/antigravity/brain/[REDACTED_SESSION_ID_1]/.system_generated/tasks/task-728.log \</SYSTEM_MESSAGE>
+
+Verifying OpenAPI docs, SPA fallback routing, lint, and typecheck. End of turn.restore_session_context? Wait for wakeup. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T10:53:48Z sender=[REDACTED_SESSION_ID_1]/task-746 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-746" finished with result: Duration: 12s Command exited with code 0.
+
+Command output:
+
+> eventsphere\@1.0.0 format prettier --write .
+
+.prettierrc 28ms (unchanged) backend/package.json 2ms (unchanged) backend/prisma/bootstrap-admin.ts 47ms (unchanged) backend/prisma/seed.ts 39ms (unchanged) backend/scripts/migrate-test-db.mjs 13ms (unchanged) backend/scripts/prisma-with-env.mjs 6ms (unchanged) backend/src/app.ts 14ms (unchanged) backend/src/config/env.ts 18ms (unchanged) backend/src/config/logger.ts 3ms (unchanged) backend/src/config/prisma.ts 4ms (unchanged) backend/src/controllers/auth.controller.ts 9ms (unchanged) backend/src/controllers/booking.controller.ts 6ms (unchanged) backend/src/controllers/event.controller.ts 9ms (unchanged) backend/src/docs/openapi.ts 27ms (unchanged) backend/src/errors/AppError.ts 4ms (unchanged) backend/src/middleware/auth.middleware.ts 6ms (unchanged) backend/src/middleware/errorHandler.ts 9ms (unchanged) backend/src/repositories/booking.repository.ts 5ms (unchanged) backend/src/repositories/event.repository.ts 18ms (unchanged) backend/src/repositories/user.repository.ts 4ms (unchanged) backend/src/routes/admin.routes.ts 6ms (unchanged) backend/src/routes/auth.routes.ts 3ms (unchanged) backend/src/routes/booking.routes.ts 2ms (unchanged) backend/src/routes/event.routes.ts 3ms (unchanged) backend/src/server.ts 4ms (unchanged) backend/src/services/auth.service.ts 6ms (unchanged) backend/src/services/booking.service.ts 16ms (unchanged) backend/src/services/event.service.ts 16ms (unchanged) backend/src/types/express.d.ts 2ms (unchanged) backend/src/utils/jwt.ts 4ms (unchanged) backend/src/utils/money.ts 3ms (unchanged) backend/src/utils/normalization.ts 2ms (unchanged) backend/src/utils/password.ts 2ms (unchanged) backend/src/utils/transaction.ts 4ms (unchanged) backend/src/validators/auth.validator.ts 5ms (unchanged) backend/src/validators/booking.validator.ts 3ms (unchanged) backend/src/validators/event.validator.ts 16ms (unchanged) backend/tests/helpers/authHelpers.ts 4ms (unchanged) backend/tests/helpers/integrationSetup.ts 3ms (unchanged) backend/tests/helpers/testDb.ts 3ms (unchanged) backend/tests/integration/auth-login.test.ts 6ms (unchanged) backend/tests/integration/auth-rbac.test.ts 16ms (unchanged) backend/tests/integration/auth-register.test.ts 18ms (unchanged) backend/tests/integration/bookings-cancel.test.ts 23ms (unchanged) backend/tests/integration/bookings-concurrency.test.ts 13ms (unchanged) backend/tests/integration/bookings-create.test.ts 25ms (unchanged) backend/tests/integration/bookings-me.test.ts 12ms (unchanged) backend/tests/integration/database-constraints.test.ts 4ms (unchanged) backend/tests/integration/events-add-seats.test.ts 16ms (unchanged) backend/tests/integration/events-admin-details.test.ts 7ms (unchanged) backend/tests/integration/events-create.test.ts 14ms (unchanged) backend/tests/integration/events-delete.test.ts 14ms (unchanged) backend/tests/integration/events-list.test.ts 5ms (unchanged) backend/tests/integration/events-search.test.ts 12ms (unchanged) backend/tests/integration/events-update.test.ts 15ms (unchanged) backend/tests/unit/docs-and-static.test.ts 4ms (unchanged) backend/tests/unit/health.test.ts 4ms (unchanged) backend/tests/unit/money-normalization.test.ts 3ms (unchanged) backend/tests/unit/transaction.test.ts 3ms (unchanged) backend/tsconfig.build.json 2ms (unchanged) backend/tsconfig.json 2ms (unchanged) backend/vitest.config.ts 1ms (unchanged) backend/vitest.coverage.config.ts 1ms (unchanged) backend/vitest.integration.config.ts 1ms (unchanged) docker-compose.yml 12ms (unchanged) e2e/smoke.spec.ts 1ms (unchanged) eslint.config.mjs 4ms (unchanged) frontend/index.html 21ms (unchanged) frontend/package.json 2ms (unchanged) frontend/postcss.config.js 1ms (unchanged) frontend/src/App.tsx 7ms (unchanged) frontend/src/components/AddSeatsModal.tsx 8ms (unchanged) frontend/src/components/BookingDialog.tsx 14ms (unchanged) frontend/src/components/CancelBookingDialog.tsx 4ms (unchanged) frontend/src/components/CategoryArtwork.tsx 4ms (unchanged) frontend/src/components/DeleteEventModal.tsx 5ms (unchanged) frontend/src/components/EventFormModal.tsx 21ms (unchanged) frontend/src/components/ProtectedRoute.tsx 4ms (unchanged) frontend/src/contexts/AuthContext.tsx 6ms (unchanged) frontend/src/contexts/authContextObject.ts 1ms (unchanged) frontend/src/hooks/useAuth.ts 2ms (unchanged) frontend/src/hooks/useDebounce.ts 3ms (unchanged) frontend/src/index.css 17ms (unchanged) frontend/src/layouts/AdminLayout.tsx 8ms (unchanged) frontend/src/layouts/MainLayout.tsx 8ms (unchanged) frontend/src/main.tsx 2ms (unchanged) frontend/src/pages/AdminCreateEventPage.tsx 16ms (unchanged) frontend/src/pages/AdminEventsPage.tsx 15ms (unchanged) frontend/src/pages/AdminOverviewPage.tsx 5ms (unchanged) frontend/src/pages/EventDetailsPage.tsx 12ms (unchanged) frontend/src/pages/EventsDashboardPage.tsx 22ms (unchanged) frontend/src/pages/LoginPage.tsx 7ms (unchanged) frontend/src/pages/MyBookingsPage.tsx 12ms (unchanged) frontend/src/pages/NotFoundPage.tsx 4ms (unchanged) frontend/src/pages/RegisterPage.tsx 9ms (unchanged) frontend/src/services/adminApi.ts 5ms (unchanged) frontend/src/services/apiClient.ts 4ms (unchanged) frontend/src/services/authApi.ts 4ms (unchanged) frontend/src/services/bookingsApi.ts 4ms (unchanged) frontend/src/services/eventsApi.ts 5ms (unchanged) frontend/src/types/api.ts 4ms (unchanged) frontend/src/utils/categories.ts 4ms (unchanged) frontend/src/utils/format.ts 4ms (unchanged) frontend/src/utils/queryClient.ts 2ms (unchanged) frontend/tests/AdminDashboard.test.tsx 7ms (unchanged) frontend/tests/App.test.tsx 3ms (unchanged) frontend/tests/AuthPages.test.tsx 10ms (unchanged) frontend/tests/BookingDialog.test.tsx 5ms (unchanged) frontend/tests/EventDetailsAndApi.test.tsx 14ms (unchanged) frontend/tests/EventsDashboard.test.tsx 7ms (unchanged) frontend/tests/MyBookings.test.tsx 4ms (unchanged) frontend/tests/ProtectedRoutes.test.tsx 5ms (unchanged) frontend/tests/setup.ts 2ms (unchanged) frontend/tests/testUtils.tsx 3ms (unchanged) frontend/tsconfig.app.json 2ms (unchanged) frontend/tsconfig.json 1ms (unchanged) frontend/tsconfig.node.json 1ms (unchanged) frontend/vite.config.ts 1ms (unchanged) frontend/vitest.config.ts 2ms (unchanged) package.json 2ms (unchanged) playwright.config.ts 2ms (unchanged) README.md 27ms (unchanged)
+
+> eventsphere\@1.0.0 lint eslint .
+
+> eventsphere\@1.0.0 typecheck npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend
+
+> @eventsphere/backend\@1.0.0 typecheck tsc --noEmit -p tsconfig.json
+
+> @eventsphere/frontend\@1.0.0 typecheck tsc --noEmit -p tsconfig.app.json
+
+> @eventsphere/backend\@1.0.0 test:unit vitest run --config vitest.config.ts
+
+The CJS build of Vite's Node API is deprecated. See [https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated](https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated) for more details.
+
+RUN  v2.1.9 [REDACTED_WORKSPACE_PATH]/backend
+
+✓ tests/unit/money-normalization.test.ts (4 tests) 4ms ✓ tests/unit/transaction.test.ts (2 tests) 4ms ✓ tests/unit/health.test.ts (3 tests) 38ms ✓ tests/unit/docs-and-static.test.ts (2 tests) 59ms
+
+Test Files  4 passed (4) Tests  11 passed (11) Start at  16:23:39 Duration  1.59s (transform 241ms, setup 0ms, collect 1.07s, tests 106ms, environment 0ms, prepare 491ms)
+
+}
+
+Applying non-breaking dependency security fixes via `npm audit fix`. End of turn.restore_session_context? Wait for wakeup. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T10:56:15Z sender=[REDACTED_SESSION_ID_1]/task-757 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-757" finished with result: Duration: 27s Command exited with code 0.
+
+Command output:
+
+> @eventsphere/backend\@1.0.0 db:generate node scripts/prisma-with-env.mjs generate
+
+added 2 packages, removed 17 packages, changed 103 packages, and audited 619 packages in 27s
+
+119 packages are looking for funding run `npm audit` for details
+
+11 vulnerabilities (4 moderate, 6 high, 1 critical)
+
+To address issues that do not require attention, run: npm audit fix
+
+To address all issues (including breaking changes), run: npm audit fix --force
+
+Run `npm audit` for details.
+
+Log: [REDACTED_USER_PATH]/.gemini/antigravity/brain/[REDACTED_SESSION_ID_1]/.system_generated/tasks/task-757.log \</SYSTEM_MESSAGE>
+
+Finishing Playwright Chromium installation and workspace production build. End of turn.restore_session_context? Wait for wakeup. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T10:56:58Z sender=[REDACTED_SESSION_ID_1]/task-798 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-798" finished with result: Duration: 27s Command exited with code 0.
+
+Command output:
+
+> eventsphere\@1.0.0 format prettier --write .
+
+.prettierrc 26ms (unchanged) backend/package.json 3ms (unchanged) backend/prisma/bootstrap-admin.ts 48ms (unchanged) backend/prisma/seed.ts 39ms (unchanged) backend/scripts/capture-screenshots.mjs 12ms backend/scripts/migrate-test-db.mjs 13ms (unchanged) backend/scripts/prisma-with-env.mjs 6ms (unchanged) backend/scripts/start-e2e-server.mjs 10ms backend/src/app.ts 15ms (unchanged) backend/src/config/env.ts 19ms (unchanged) backend/src/config/logger.ts 3ms (unchanged) backend/src/config/prisma.ts 4ms (unchanged) backend/src/controllers/auth.controller.ts 9ms (unchanged) backend/src/controllers/booking.controller.ts 6ms (unchanged) backend/src/controllers/event.controller.ts 9ms (unchanged) backend/src/docs/openapi.ts 27ms (unchanged) backend/src/errors/AppError.ts 4ms (unchanged) backend/src/middleware/auth.middleware.ts 5ms (unchanged) backend/src/middleware/errorHandler.ts 9ms (unchanged) backend/src/repositories/booking.repository.ts 5ms (unchanged) backend/src/repositories/event.repository.ts 17ms (unchanged) backend/src/repositories/user.repository.ts 4ms (unchanged) backend/src/routes/admin.routes.ts 6ms (unchanged) backend/src/routes/auth.routes.ts 3ms (unchanged) backend/src/routes/booking.routes.ts 2ms (unchanged) backend/src/routes/event.routes.ts 3ms (unchanged) backend/src/server.ts 4ms (unchanged) backend/src/services/auth.service.ts 6ms (unchanged) backend/src/services/booking.service.ts 16ms (unchanged) backend/src/services/event.service.ts 16ms (unchanged) backend/src/types/express.d.ts 2ms (unchanged) backend/src/utils/jwt.ts 4ms (unchanged) backend/src/utils/money.ts 3ms (unchanged) backend/src/utils/normalization.ts 2ms (unchanged) backend/src/utils/password.ts 1ms (unchanged) backend/src/utils/transaction.ts 3ms (unchanged) backend/src/validators/auth.validator.ts 4ms (unchanged) backend/src/validators/booking.validator.ts 3ms (unchanged) backend/src/validators/event.validator.ts 17ms (unchanged) backend/tests/helpers/authHelpers.ts 4ms (unchanged) backend/tests/helpers/integrationSetup.ts 3ms (unchanged) backend/tests/helpers/testDb.ts 3ms (unchanged) backend/tests/integration/auth-login.test.ts 6ms (unchanged) backend/tests/integration/auth-rbac.test.ts 16ms (unchanged) backend/tests/integration/auth-register.test.ts 19ms (unchanged) backend/tests/integration/bookings-cancel.test.ts 22ms (unchanged) backend/tests/integration/bookings-concurrency.test.ts 15ms (unchanged) backend/tests/integration/bookings-create.test.ts 27ms (unchanged) backend/tests/integration/bookings-me.test.ts 12ms (unchanged) backend/tests/integration/database-constraints.test.ts 4ms (unchanged) backend/tests/integration/events-add-seats.test.ts 16ms (unchanged) backend/tests/integration/events-admin-details.test.ts 7ms (unchanged) backend/tests/integration/events-create.test.ts 14ms (unchanged) backend/tests/integration/events-delete.test.ts 14ms (unchanged) backend/tests/integration/events-list.test.ts 5ms (unchanged) backend/tests/integration/events-search.test.ts 12ms (unchanged) backend/tests/integration/events-update.test.ts 15ms (unchanged) backend/tests/unit/docs-and-static.test.ts 4ms (unchanged) backend/tests/unit/health.test.ts 4ms (unchanged) backend/tests/unit/money-normalization.test.ts 3ms (unchanged) backend/tests/unit/transaction.test.ts 3ms (unchanged) backend/tsconfig.build.json 2ms (unchanged) backend/tsconfig.json 2ms (unchanged) backend/vitest.config.ts 1ms (unchanged) backend/vitest.coverage.config.ts 1ms (unchanged) backend/vitest.integration.config.ts 1ms (unchanged) docker-compose.yml 12ms (unchanged) e2e/eventsphere.spec.ts 18ms eslint.config.mjs 4ms (unchanged) frontend/index.html 21ms (unchanged) frontend/package.json 2ms (unchanged) frontend/postcss.config.js 1ms (unchanged) frontend/src/App.tsx 7ms (unchanged) frontend/src/components/AddSeatsModal.tsx 8ms (unchanged) frontend/src/components/BookingDialog.tsx 14ms (unchanged) frontend/src/components/CancelBookingDialog.tsx 4ms (unchanged) frontend/src/components/CategoryArtwork.tsx 4ms (unchanged) frontend/src/components/DeleteEventModal.tsx 5ms (unchanged) frontend/src/components/EventFormModal.tsx 21ms (unchanged) frontend/src/components/ProtectedRoute.tsx 4ms (unchanged) frontend/src/contexts/AuthContext.tsx 6ms (unchanged) frontend/src/contexts/authContextObject.ts 1ms (unchanged) frontend/src/hooks/useAuth.ts 2ms (unchanged) frontend/src/hooks/useDebounce.ts 3ms (unchanged) frontend/src/index.css 17ms (unchanged) frontend/src/layouts/AdminLayout.tsx 8ms (unchanged) frontend/src/layouts/MainLayout.tsx 8ms (unchanged) frontend/src/main.tsx 2ms (unchanged) frontend/src/pages/AdminCreateEventPage.tsx 16ms (unchanged) frontend/src/pages/AdminEventsPage.tsx 15ms (unchanged) frontend/src/pages/AdminOverviewPage.tsx 5ms (unchanged) frontend/src/pages/EventDetailsPage.tsx 12ms (unchanged) frontend/src/pages/EventsDashboardPage.tsx 22ms (unchanged) frontend/src/pages/LoginPage.tsx 7ms (unchanged) frontend/src/pages/MyBookingsPage.tsx 12ms (unchanged) frontend/src/pages/NotFoundPage.tsx 4ms (unchanged) frontend/src/pages/RegisterPage.tsx 9ms (unchanged) frontend/src/services/adminApi.ts 5ms (unchanged) frontend/src/services/apiClient.ts 4ms (unchanged) frontend/src/services/authApi.ts 4ms (unchanged) frontend/src/services/bookingsApi.ts 4ms (unchanged) frontend/src/services/eventsApi.ts 5ms (unchanged) frontend/src/types/api.ts 4ms (unchanged) frontend/src/utils/categories.ts 4ms (unchanged) frontend/src/utils/format.ts 4ms (unchanged) frontend/src/utils/queryClient.ts 2ms (unchanged) frontend/tests/AdminDashboard.test.tsx 7ms (unchanged) frontend/tests/App.test.tsx 3ms (unchanged) frontend/tests/AuthPages.test.tsx 10ms (unchanged) frontend/tests/BookingDialog.test.tsx 5ms (unchanged) frontend/tests/EventDetailsAndApi.test.tsx 14ms (unchanged) frontend/tests/EventsDashboard.test.tsx 7ms (unchanged) frontend/tests/MyBookings.test.tsx 4ms (unchanged) frontend/tests/ProtectedRoutes.test.tsx 5ms (unchanged) frontend/tests/setup.ts 2ms (unchanged) frontend/tests/testUtils.tsx 3ms (unchanged) frontend/tsconfig.app.json 2ms (unchanged) frontend/tsconfig.json 1ms (unchanged) frontend/tsconfig.node.json 1ms (unchanged) frontend/vite.config.ts 1ms (unchanged) frontend/vitest.config.ts 2ms (unchanged) package.json 2ms (unchanged) playwright.config.ts 3ms README.md 27ms (unchanged)
+
+> eventsphere\@1.0.0 lint eslint .
+
+> eventsphere\@1.0.0 typecheck npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend
+
+> @eventsphere/backend\@1.0.0 typecheck tsc --noEmit -p tsconfig.json
+
+> @eventsphere/frontend\@1.0.0 typecheck tsc --noEmit -p tsconfig.app.json
+
+> eventsphere\@1.0.0 build npm run build --workspace=frontend && npm run build --workspace=backend
+
+> @eventsphere/frontend\@1.0.0 build tsc -b && vite build
+
+vite v6.4.6 building for production... transforming... ✓ 1670 modules transformed. rendering chunks... computing gzip size... dist/index.html                   0.48 kB │ gzip:   0.33 kB dist/assets/index-DIMjnHJn.css   25.32 kB │ gzip:   5.22 kB dist/assets/index-Cy20Fl5A.js   429.42 kB │ gzip: 120.26 kB ✓ built in 5.47s
+
+> @eventsphere/backend\@1.0.0 build tsc -p tsconfig.build.json
+
+Log: [REDACTED_USER_PATH]/.gemini/antigravity/brain/[REDACTED_SESSION_ID_1]/.system_generated/tasks/task-798.log \</SYSTEM_MESSAGE>
+
+Waiting for Playwright Chromium headless shell download to finish. End of turn.restore_session_context? No, wait. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T10:59:11Z sender=[REDACTED_SESSION_ID_1]/task-773 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-773" finished with result: Duration: 5m26s Command exited with code 0.
+
+Command output: Downloading Chrome for Testing 160.0.8195.19 (playwright chromium v1259) from [https://cdn.playwright.dev/builds/cft/160.0.8195.19/win64/chrome-win64.zip](https://cdn.playwright.dev/builds/cft/160.0.8195.19/win64/chrome-win64.zip) |                                                                                |   0% of 314 MiB |■■■■■■■■                                                                        |  10% of 314 MiB |■■■■■■■■■■■■■■■■                                                                |  20% of 314 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  30% of 314 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  40% of 314 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  50% of 314 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 314 MiB Chrome for Testing 160.0.8195.19 (playwright chromium v1259) downloaded to [REDACTED_USER_PATH]\AppData\Local\ms-playwright\chromium-1259 Downloading FFMPEG Playwright Build v1013 from [https://cdn.playwright.dev/dbazure/archive/playwright/builds/db/1013/ffmpeg-win64.zip](https://cdn.playwright.dev/dbazure/archive/playwright/builds/db/1013/ffmpeg-win64.zip) |                                                                                |   0% of 1.6 MiB |■■■■■■■■                                                                        |  10% of 1.6 MiB |■■■■■■■■■■■■■■■■                                                                |  20% of 1.6 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                            |  30% of 1.6 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  40% of 1.6 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  50% of 1.6 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  60% of 1.6 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.6 MiB FFmpeg (playwright ffmpeg v1013) downloaded to [REDACTED_USER_PATH]\AppData\Local\ms-playwright\ffmpeg-1013 Downloading Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) from [https://cdn.playwright.dev/builds/cft/160.0.8195.19/win64/chrome-headless-shell-win64.zip](https://cdn.playwright.dev/builds/cft/160.0.8195.19/win64/chrome-headless-shell-win64.zip) |                                                                                |   0% of 126.1 MiB |■■■■■■■■                                                                        |  10% of 126.1 MiB |■■■■■■■■■■■■■■■■                                                                |  20% of 126.1 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  30% of 126.1 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  40% of 126.1 MiB |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 126.1 MiB Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to [REDACTED_USER_PATH]\AppData\Local\ms-playwright\ffmpeg-1013..\chromium_headless_shell-1259
+
+Log: [REDACTED_USER_PATH]/.gemini/antigravity/brain/[REDACTED_SESSION_ID_1]/.system_generated/tasks/task-773.log \</SYSTEM_MESSAGE>
+
+Running Playwright E2E tests across Desktop Chrome and Mobile Chrome viewports. End of turn.restore_session_context? Wait for wakeup. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T11:00:11Z sender=[REDACTED_SESSION_ID_1]/task-816 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-816" finished with result: Duration: 23s Command exited with code 0.
+
+Command output:
+
+> eventsphere\@1.0.0 test:e2e playwright test
+
+Running 4 tests using 1 worker
+
+✓  1 [chromium] › e2e\eventsphere.spec.ts:4:7 › EventSphere End-to-End Assessment Flows › User journey: register, login, browse, search, filter, book 2 tickets, verify My Bookings, cancel, verify seat restoration & no double cancel, and verify non-admin restriction (6.1s) ✓  2 [chromium] › e2e\eventsphere.spec.ts:138:7 › EventSphere End-to-End Assessment Flows › Admin journey: login as admin, create event, edit event, add seats, and delete eligible event (4.1s) ✓  3 [mobile-chrome] › e2e\eventsphere.spec.ts:4:7 › EventSphere End-to-End Assessment Flows › User journey: register, login, browse, search, filter, book 2 tickets, verify My Bookings, cancel, verify seat restoration & no double cancel, and verify non-admin restriction (5.1s) ✓  4 [mobile-chrome] › e2e\eventsphere.spec.ts:138:7 › EventSphere End-to-End Assessment Flows › Admin journey: login as admin, create event, edit event, add seats, and delete eligible event (4.0s)
+
+4 passed (22.6s)
+
+Log: [REDACTED_USER_PATH]/.gemini/antigravity/brain/[REDACTED_SESSION_ID_1]/.system_generated/tasks/task-816.log \</SYSTEM_MESSAGE>
+
+Capturing 11 real running application screenshots in `docs/screenshots/`. End of turn.restore_session_context? Wait for wakeup. user The following is a \<SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+\<SYSTEM_MESSAGE> [Message] timestamp=2026-12-12T10:57:50Z sender=[REDACTED_SESSION_ID_1]/task-823 priority=MESSAGE_PRIORITY_HIGH content=Task id "[REDACTED_SESSION_ID_1]/task-823" finished with result: Duration: 9s Command exited with code 0.
+
+Command output: Captured 11 screenshots in [REDACTED_WORKSPACE_PATH]\docs\screenshots
+
+Log: [REDACTED_USER_PATH]/.gemini/antigravity/brain/[REDACTED_SESSION_ID_1]/.system_generated/tasks/task-823.log \</SYSTEM_MESSAGE>
+
+Building the updated frontend and backend bundles before re-capturing the application screenshots.
+
+Capturing updated screenshots against the test database.
+
+Rebuilding the production bundles to reflect the admin table width adjustment.
+
+Formatting `README.md` and `capture-screenshots.mjs` with Prettier, then running `format:check`, `lint`, and `typecheck`.
+
+Waiting for the sandboxed test run (blocked from `localhost:5433` PostgreSQL) to complete before re-running outside the sandbox.
+
+Running backend unit, backend integration, and frontend component test suites with V8 coverage.
+
+Running Playwright E2E tests across Desktop Chrome and Mobile Chrome.
+
+Rebuilding the production bundle after eliminating the edit modal reset race condition.
+
+Running Playwright E2E tests across Desktop Chrome and Mobile Chrome to verify the modal fix.
+
+Running `format:check`, `lint`, `typecheck`, and `build` in sequence.
+
+`npm run db:seed` succeeded (12 demo events and local accounts seeded idempotently) and `npm run test:coverage` passed all 76 backend and 19 frontend tests. Waiting for the production Docker image build to finish.
+
+Running final Playwright E2E verification before finalizing `TEST_REPORT.md` and `DEVELOPMENT_STATUS.md`.
+
+**EventSphere — Event Ticket Booking System** is complete and verified across **Phases 0–17**.
+
+---
+
+## **1. Project Status & Completed Phases**
+
+- **Repository Status**: Clean working tree on branch `main` at commit `52026ee` (verified at code commit `719da28`).
+- **Completed Phases**:     &#x20;
+  - **Phase 0**: npm workspaces monorepo (`backend`, `frontend`, `e2e`), TypeScript strict mode, ESLint, Prettier, Vitest, Supertest, React Testing Library, Playwright, Docker Compose, and `GET /api/health`.
+  - **Phase 1**: PostgreSQL schema via Prisma (`User`, `Event`, `Booking`), database-level `CHECK` constraints, isolated dev/test DBs (`eventsphere_dev` on `5432`, `eventsphere_test` on `5433`), production admin bootstrap script, and idempotent demo seed (`12` INR events + demo accounts).
+  - **Phases 2–6 (Backend TDD Cycles 1–13)**: Strict **Red → Green → Refactor** implementation across Authentication/RBAC, Event CRUD, Search & Pagination, Atomic Booking & Concurrency Safety (`SELECT ... FOR UPDATE`, `runSerializableTransaction`), My Bookings, Atomic Cancellation, and Add Seats.
+  - **Phases 7–8 (Frontend)**: Responsive React + TypeScript SaaS UI (`EventSphere`) with in-memory JWT handling, all 9 views, debounced search & multi-filter bar, accessible reservation & cancellation modals, and protected Admin layout/dashboard.
+  - **Phases 9–11**: Component & E2E verification, security hardening (Helmet, CORS, auth rate limits, `bcrypt@^6.0.0`, centralized error handling), OpenAPI/Swagger UI at `/api/docs`, and Postman collection.
+  - **Phases 12–16**: Multi-stage Dockerfile (built and container smoke-tested), GitHub Actions workflow ci.yml, deployment documentation DEPLOYMENT.md, 11 live screenshots, verified test report, and interview guide INTERVIEW_GUIDE.md.
+
+---
+
+## **2. Implemented Features & Mandatory Requirement Compliance**
+
+### **REST API Endpoints (`backend/`)**
+
+- `GET /api/health` — Liveness & PostgreSQL connectivity probe
+- `GET /api/docs` & `GET /api/docs.json` — Swagger UI & OpenAPI spec
+- `POST /api/auth/register` — Public registration (normalized emails, rejects `ADMIN` privilege requests with `403`, never returns `passwordHash`)
+- `POST /api/auth/login` — Generic credential errors, bcrypt verification, HS256 JWT issuance
+- `GET /api/auth/me` — Current authenticated user profile
+- `POST /api/events` (`ADMIN`), `GET /api/events`, `GET /api/events/search`, `GET /api/events/:id`, `PUT /api/events/:id` (`ADMIN`), `DELETE /api/events/:id` (`ADMIN`)
+- `POST /api/events/:id/book`, `POST /api/events/:id/add-seats` (`ADMIN`)
+- `GET /api/bookings/me`, `POST /api/bookings/:id/cancel`
+- `GET /api/admin/summary` (`ADMIN`), `GET /api/admin/events` (`ADMIN`)
+
+### **Business Rules & Concurrency Guarantees**
+
+- Unique normalized `eventCode` enforced on create and update (and protected by DB unique index).
+- Positive whole-number ticket quantities; rejected requests leave `seatsAvailable` unchanged.
+- Exact decimal pricing (`NUMERIC(10,2)` / `NUMERIC(12,2)`) captured as immutable snapshots (`pricePerTicket`, `totalPrice`, event name/code/venue/date) at booking time.
+- Bookings rejected at or after `event.dateTime <= now`; cancellations permitted only by the booking owner before event start and cannot run twice.
+- `BookingService.bookTickets` and `BookingService.cancelBooking` execute inside `runSerializableTransaction` with PostgreSQL row locks (`SELECT ... FOR UPDATE`), conditional `updateMany`, and DB `CHECK` constraints preventing overselling or negative seats.
+- Deliberate extension documented: `DELETE /api/events/:id` uses soft deletion (`deletedAt`) and returns `409 EVENT_HAS_CONFIRMED_BOOKINGS` if active confirmed bookings exist while retaining historical records for cancelled bookings.
+
+---
+
+## **3. Verification Results & Coverage**
+
+Full verification details are recorded in TEST_REPORT.md and e2e-results.json.
+
+- **Static Quality & Build (`format:check`, `lint`, `typecheck`, `build`)**: Passed with 0 errors.
+- **Backend Tests (`npm run test:coverage --workspace=backend`)**: **76 / 76 passed** (`19` test files: `11` unit + `65` integration against PostgreSQL `eventsphere_test`, 0 skipped).     &#x20;
+  - **Backend V8 Coverage**: **95.02% Lines** | **95.02% Statements** | **85.92% Branches** | **97.84% Functions**
+- **Frontend RTL Tests (`npm run test:coverage --workspace=frontend`)**: **19 / 19 passed** (`8` test files, 0 skipped).     &#x20;
+  - **Frontend V8 Coverage**: **82.21% Lines** | **82.21% Statements** | **79.20% Branches** | **63.04% Functions**
+- **Playwright E2E Suite (`npm run test:e2e`)**: **4 / 4 passed** (`28.2s`) covering all 17 mandatory user & admin scenarios across both **Desktop Chrome (`chromium`)** and **Pixel 7 Mobile (`mobile-chrome`)**.
+- **Demo Database Seed (`npm run db:seed`)**: Passed (`12` demo events & local accounts seeded idempotently).
+- **Docker Build & Container Smoke Test**: Multi-stage `docker build -t eventsphere:verify .` succeeded; container probe against `eventsphere_dev` returned `status: ok`, `database: connected` on `/api/health`, and HTTP `200` on `/api/docs/` and `/`.
+
+---
+
+## **4. Git Commit History Summary (`38` commits)**
+
+- **Infrastructure & DB**: `e4b21df` (Phase 0 setup), `cf52432` (Phase 1 PostgreSQL schema, constraints, migrations, seed)
+- **TDD Cycles 1–13**: Genuine Red (`test(...)`) → Green (`feat(...)`) → Refactor (`refactor(...)`) history recorded in DEVELOPMENT_STATUS.md (e.g., `e4fde70` → `173a796`, `d973f65` → `604007f` → `c16e8eb`, `a7b5a67` → `558ac5c` → `40a1ea2` → `eeab1fe`).
+- **Frontend, Docs, Security, E2E, DevOps & Reports**: `fef59a6` (React SaaS UI + RTL), `7431253` (Swagger/OpenAPI + Postman + SPA serving), `5549b67` (`bcrypt` v6 security upgrade), `5d820eb` (Playwright E2E), `c778864` (Dockerfile, CI, guides, 11 screenshots, README), `719da28` (Mobile Chrome modal reset race fix + Prettier), `52026ee` (verified test report & final status update).
+- Every AI-assisted commit includes `Co-authored-by:` trailers with blank lines above the trailer block.
+
+---
+
+## **5. Key Deliverables & Artifact Paths**
+
+- Root Overview & AI Usage: README.md
+- Status & TDD Evidence Table: DEVELOPMENT_STATUS.md
+- Architecture & Interview Guide: ARCHITECTURE.md, INTERVIEW_GUIDE.md
+- Deployment & API Collection: DEPLOYMENT.md, EventSphere.postman_collection.json
+- Test Reports: TEST_REPORT.md, e2e-results.json
+- Screenshots (`11` captures):     &#x20;
+  - 01-login.png
+  - 02-register.png
+  - 03-events-dashboard.png
+  - 04-search-and-filters.png
+  - 05-booking-dialog.png
+  - 06-booking-success.png
+  - 07-my-bookings.png
+  - 08-admin-dashboard.png
+  - 09-admin-create-event.png
+  - 10-admin-manage-events.png
+  - 11-mobile-responsive.png
+
+---
+
+## **6. Running the Application Locally**
+
+Ensure Docker Desktop is running (PostgreSQL dev `5432` & test `5433` containers via `docker compose up -d`), then run from `[REDACTED_WORKSPACE_PATH]`:
+
+```
+powershell
+```
+
+\# Prepare PostgreSQL & seed local demo data (first run)
+
+npm run db:generate
+
+npm run db:migrate:deploy
+
+npm run db:seed
+
+\# Start dev servers (Frontend Vite on 5173 + Backend Express on 5000)
+
+npm run dev
+
+\# Or build and run production single-origin server on 5000
+
+npm run build
+
+npm run start
+
+- **Local Application URL**: `http://localhost:5000` (production build) or `http://localhost:5173` (Vite dev)
+- **Swagger UI URL**: `http://localhost:5000/api/docs`
+
+---
+
+## **7. Known Limitations & Remaining Manual Actions**
+
+### **Known Limitations**
+
+- **In-Memory JWT Session**: Access tokens are held strictly in React memory (`AuthContext`) rather than `localStorage` to mitigate XSS token theft; refreshing the browser tab requires signing back in until an `HttpOnly` refresh-token flow is added.
+- **Reservations Only**: EventSphere creates atomic seat reservations without third-party payment gateway charges, per assessment scope.
+
+### **Remaining Manual Actions (External Accounts / Applicant-Only)**
+
+1. **GitHub Repository Push & CI**: Push local `main` to your GitHub remote (`git push -u origin main`) so `.github/workflows/ci.yml` executes in GitHub Actions.
+2. **Cloud Deployment (Neon PostgreSQL + Render)**: Provision Neon PostgreSQL and a Render Docker Web Service following DEPLOYMENT.md, then run `npx prisma migrate deploy`, `npm run db:bootstrap-admin`, and optionally `npm run db:seed`. *(Currently not deployed; no public URL provisioned.)*
+3. **Genuine AI Chat Exports (`prompts/`)**: Export your actual ChatGPT and Google Antigravity session histories into prompts/ before submission, as tools cannot automatically export the live chat transcript from inside this workspace.
+4. **Applicant Reflection in `README.md`**: Review and fill in the `Applicant Reflection & Manual Contributions` bullet under `## My AI Usage` in README.md.
+
+All project development phases have already been completed. Only the Docker Desktop daemon background task remains active.  I have manually verified that Docker Desktop is running and both EventSphere PostgreSQL containers are healthy on ports 5432 and 5433.  Do not restart development or repeat completed phases.  Perform only the following final verification:  1. Dismiss the redundant background task if safe, without stopping Docker or PostgreSQL. 2. Verify all previously completed assessment requirements. 3. Verify final backend, frontend, integration and E2E test results. 4. Verify the production build. 5. Check Git status and TDD commit history. 6. Verify AI co-authorship trailers. 7. Verify README, screenshots, test reports and prompts folder. 8. Check that no secrets or credentials are committed. 9. Provide the exact commands to launch the application locally. 10. Provide local login credentials for the development demo accounts. 11. Provide a final project completion report and deployment instructions.  Do not introduce unnecessary new features or modify working code unless a genuine issue is found. Do not push to GitHub without my approval.
+
+Waiting for final `format:check`, `lint`, `typecheck`, and `build` verification to finish.
+
+Final verification is complete at commit `52026ee` (branch `main`), with no code modifications and no push to GitHub.
+
+---
+
+### **1. Background Task & Docker / PostgreSQL Health**
+
+- **Daemon Task Status**: Checked `task-128` (`Start-Process "[REDACTED_USER_PATH]\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe" -Wait`). Inspecting `Win32_Process` showed `powershell.exe` (PID `2252`) is the parent process of `Docker Desktop.exe` (PID `33268`). To avoid risking terminating Docker Desktop on Windows process-tree cleanup, **`task-128` was intentionally left running**.
+- **PostgreSQL Containers (`docker ps`)**:     &#x20;
+  - `eventsphere-postgres-dev`: `Up 8 hours (healthy)` on `0.0.0.0:5432->5432/tcp`
+  - `eventsphere-postgres-test`: `Up 8 hours (healthy)` on `0.0.0.0:5433->5432/tcp`
+
+---
+
+### **2. Static Checks, Build & Verified Test Results**
+
+- **Format, Lint, Typecheck & Build (re-run at `52026ee`, exit code `0`)**:     &#x20;
+  - `npm run format:check` — All matched files pass Prettier.
+  - `npm run lint` — ESLint passed across workspaces (`0` errors).
+  - `npm run typecheck` — Strict TypeScript passed (`backend` & `frontend`).
+  - `npm run build` — Vite produced frontend/dist/index.html (`429.59 kB` JS bundle) and Express TypeScript compiled cleanly.
+- **Automated Test Suites & Coverage (verified on identical code commit `719da28` in TEST_REPORT.md)**:     &#x20;
+  - **Backend Unit + Integration (`npm run test:coverage --workspace=backend`)**: **76 / 76 passed** (`19` test files: `11` unit + `65` PostgreSQL integration tests, `0` skipped) — **95.02% Lines** | **95.02% Statements** | **85.92% Branches** | **97.84% Functions**.
+  - **Frontend RTL (`npm run test:coverage --workspace=frontend`)**: **19 / 19 passed** (`8` test files, `0` skipped) — **82.21% Lines** | **82.21% Statements** | **79.20% Branches** | **63.04% Functions**.
+  - **Playwright E2E (`npm run test:e2e`)**: **4 / 4 passed** (`28.2s`, Desktop Chrome + Mobile Chrome Pixel 7 across all 17 scenarios; JSON report in e2e-results.json).
+  - **Demo Seed (`npm run db:seed`)**: Idempotent seed of 12 INR events and 2 local demo accounts verified.
+  - **Docker Image & Smoke Probe (`docker build -t eventsphere:verify .`)**: Built and served HTTP `200` on `/api/health` (`status: ok`, `database: connected`), `/api/docs/`, and `/`.
+
+---
+
+### **3. Git History, Trailers, Documentation & Secret Hygiene**
+
+- **Git Status**: `On branch main — nothing to commit, working tree clean`.
+- **TDD Commit History**: **38 commits**, preserving authentic Red (`test(...)`) → Green (`feat(...)`) → Refactor (`refactor(...)`) progression tracked in DEVELOPMENT_STATUS.md.
+- **AI Co-Authorship Trailers**: `git rev-list --count HEAD` (`38`) matches `git rev-list --count --grep="Co-authored-by:" HEAD` (`38`). Every commit contains `Co-authored-by:` trailers (note: commit `5d820eb` has a blank line between the `Google Antigravity` and `ChatGPT` trailers, while both lines are present in the commit message).
+- **Secrets Check**: `git ls-files .env* *.pem *.key *secret* *dump*` returned only .env.example. Real secrets and `.env` are excluded from version control.
+- **Deliverables Verified**:     &#x20;
+  - README.md (including architecture/ER Mermaid diagrams, TDD table, and `## My AI Usage`)
+  - TEST_REPORT.md and e2e-results.json
+  - `11` application screenshots in `docs/screenshots/`: 01-login.png through 11-mobile-responsive.png
+  - prompts/README.md with instructions for adding unedited ChatGPT / Antigravity conversation exports manually before submission.
+  - Supporting guides: ARCHITECTURE.md, DEPLOYMENT.md, INTERVIEW_GUIDE.md, EventSphere.postman_collection.json.
+
+---
+
+### **4. Exact Commands to Launch Locally**
+
+Ensure Docker Desktop and both PostgreSQL containers (`5432` & `5433`) are running, then from `[REDACTED_WORKSPACE_PATH]`:
+
+**Option A — Development mode (Vite HMR + Express API):**
+
+```
+powershell
+```
+
+npm run db:generate
+
+npm run db:migrate:deploy
+
+npm run db:seed
+
+npm run dev
+
+- Frontend Dev URL: `http://localhost:5173`
+- Backend API & Swagger UI: `http://localhost:5000/api/docs`
+
+**Option B — Production single-origin build locally:**
+
+```
+powershell
+```
+
+npm run build
+
+npm run start
+
+- Application URL: `http://localhost:5000`
+- Swagger UI URL: `http://localhost:5000/api/docs`
+
+---
+
+### **5. Local Development Demo Credentials**
+
+Defined in seed.ts (for local development only):
+
+- **Demo User (`USER`)**: `user@eventsphere.local` / `[REDACTED_LOCAL_PASSWORD]`
+- **Demo Admin (`ADMIN`)**: `admin@eventsphere.local` / `[REDACTED_LOCAL_PASSWORD]`
+
+---
+
+### **6. Final Completion Report & Deployment Instructions**
+
+- **Local Implementation Status**: Complete across all mandatory authentication, RBAC, event CRUD, search/filtering, PostgreSQL concurrency/atomic booking & cancellation, admin console, OpenAPI/Swagger, Docker, CI, testing, and documentation requirements.
+- **Deployment Status**: Deployment configuration is prepared and locally smoke-tested; external cloud resources (GitHub remote, Neon PostgreSQL, Render Web Service) are not provisioned from this local workspace.
+- **Deployment Steps** (full reference in DEPLOYMENT.md):     &#x20;
+  1. **Neon PostgreSQL**: Create a PostgreSQL 16 project and obtain the TLS (`?sslmode=require`) pooled `DATABASE_URL` and direct `DIRECT_URL` strings.
+  2. **GitHub Push**: Add your remote and push `main` (`git push -u origin main`) so .github/workflows/ci.yml triggers CI.
+  3. **Render Web Service**: Connect the GitHub repo, select **Docker** runtime (Dockerfile), set Health Check Path to `/api/health`, and configure env vars (`NODE_ENV=production`, `PORT=5000`, `DATABASE_URL`, `DIRECT_URL`, a strong `JWT_SECRET`, `JWT_EXPIRES_IN=15m`, `ENABLE_SWAGGER=true`, `LOG_LEVEL=info`).
+  4. **Migrate & Bootstrap Admin**: Run `npm run db:migrate:deploy`, then bootstrap a secure production administrator with explicit `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` via `npm run db:bootstrap-admin` (and optionally `ALLOW_DEMO_SEED=true npm run db:seed` for showcase data).
+  5. **Submission Prep**: Export genuine ChatGPT and Antigravity conversation transcripts into `prompts/` and add your personal reflection under `## My AI Usage` in README.md.
+
+The EventSphere application is now working successfully. However, all event cards currently display similar abstract gradient backgrounds with decorative circles and waves.  I want to replace these backgrounds with actual, high-quality, realistic photographs relevant to each individual event.  ## Required changes  1. Remove the existing abstract SVG backgrounds, decorative circles, waves and generic gradient artwork from all event cards. 2. Replace them with real event-specific photographs. 3. Every existing demo event must have a different photograph. Do not simply change the gradient colors or reuse the same photograph across multiple events. 4. Inspect all existing events in the PostgreSQL database and seed files before assigning images.  ## Event-specific image mapping  Use appropriate photographs for each event:  - Startup Founders Meetup: Entrepreneurs networking at a professional startup meetup. - AI and Machine Learning Workshop: Developers working on laptops in an AI workshop. - Technology Career Fair: Professional recruitment booths at a technology career fair. - Cloud Engineering Summit: Large technology conference with a speaker and audience. - JavaScript Developers Conference: Software developers attending a programming conference. - Live Music Festival: Live concert stage with colorful lighting and a crowd. - National Football Championship: Football stadium with players and spectators. - Theatre and Performing Arts Evening: Theatre stage with dramatic lighting and red curtains. - DevOps Automation Bootcamp: Engineers working on computers in a technical training session. - Design and Innovation Expo: Modern design exhibition with innovative products. - Cybersecurity Conference: Professional cybersecurity conference. - Digital Photography Workshop: Photographers using professional cameras.  Also assign relevant photographs to any additional events currently present in the database.  ## Image implementation  - Obtain high-quality photographs from appropriately licensed sources such as Unsplash or Pexels. - Download and store the permitted images locally inside frontend/public/images/events/. - Use descriptive filenames for every photograph. - Prefer optimized WebP images for faster page loading. - Document image sources and required attribution. - Avoid unreliable random-image URLs. - Verify that every image file exists and loads successfully. - Update the existing imageUrl field or image mapping wherever appropriate. - Update existing database records using a safe, non-destructive script. - Update the seed script so future installations also display the correct images. - Do not reset the database, delete existing users or remove bookings. - Add a category-specific fallback photograph when an image is unavailable. - Provide administrators with an optional image URL field if the existing event management design supports it.  ## UI design requirements  - Preserve the current card layout and dimensions. - Use object-fit: cover for consistent image cropping. - Keep the existing rounded card corners. - Keep the category badge in the top-left corner. - Keep the event code badge in the top-right corner. - Add a subtle dark overlay where necessary for badge readability. - Add a smooth, subtle image zoom effect when hovering over an event card. - Remove decorative slider indicators if they have no functionality. - Maintain consistent image heights across all cards. - Ensure responsive behavior on desktop, tablet and mobile. - Use the same event-specific photograph on the event details page and booking modal wherever applicable. - Provide meaningful image alt text.  The final appearance should resemble a professional event discovery platform such as Eventbrite or BookMyShow, while preserving EventSphere's existing branding.  ## Verification  After implementation:  1. Start the existing application. 2. Open the events dashboard in the browser. 3. Verify that every event displays a different, relevant photograph. 4. Verify that no images are broken. 5. Verify the desktop and mobile layouts. 6. Run relevant frontend tests, lint checks, TypeScript checks and the production build. 7. Update the actual application screenshots in the README and docs/screenshots folder. 8. Create appropriate Git commits with mandatory AI co-authorship trailers. 9. Report the modified files and actual verification results.  Do not regenerate the project, restart completed development phases, modify unrelated backend functionality or destroy existing database records.  Implement these improvements directly in the current project. Do not just provide an implementation plan.
+
+Checking existing events in the PostgreSQL development database.
+
+Downloading and converting the 18 verified event and category-fallback photographs to WebP format in `frontend/public/images/events/`.
+
+Formatting changed files and running `format:check`, `lint`, `typecheck`, and production `build`.
+
+Detected that the ephemeral `tmpfs` test database needs migrations re-applied; waiting for the current test run to exit before running `db:migrate:test`.
+
+Applied test DB migrations cleanly and running the full backend + frontend test suites with V8 coverage.
+
+Backend (`78 / 78` passed, `94.99%` line coverage) and frontend (`20 / 20` passed, `81.67%` line coverage) passed; waiting for Playwright E2E image load verification across Desktop Chrome and Mobile Chrome.
+
+Rebuilding production bundles after switching `CategoryArtwork` to eager image decoding and adding image-load assertions to screenshot capture.
+
+Formatting, linting, typechecking, and rebuilding the production application.
+
+Running final backend and frontend test suites with V8 coverage across the updated photograph components.
+
+Running the Playwright end-to-end suite to refresh E2E test results against the updated frontend build.
+
+Replaced the abstract SVG/gradient event artwork across **EventSphere** with realistic, event-specific photographs stored locally as optimized WebP images, updated the PostgreSQL records and seed scripts non-destructively, and refreshed tests and application screenshots.
+
+---
+
+### **1. Event Photography & Attribution (`18` Local WebP Files)**
+
+Saved `960×540` cropped WebP photographs in `frontend/public/images/events/` (licensed via Unsplash / Pexels and catalogued in IMAGE_SOURCES.md):
+
+- **12 Distinct Event Photographs**:     &#x20;
+  - `EVT-SFM-2026` — Startup Founders Meetup → `/images/events/startup-founders-meetup.webp`
+  - `EVT-AIML-2026` — AI and Machine Learning Workshop → `/images/events/ai-machine-learning-workshop.webp`
+  - `EVT-TCF-2026` — Technology Career Fair → `/images/events/technology-career-fair.webp`
+  - `EVT-CES-2026` — Cloud Engineering Summit → `/images/events/cloud-engineering-summit.webp`
+  - `EVT-JSD-2026` — JavaScript Developers Conference → `/images/events/javascript-developers-conference.webp`
+  - `EVT-LMF-2026` — Live Music Festival → `/images/events/live-music-festival.webp`
+  - `EVT-NFC-2026` — National Football Championship → `/images/events/national-football-championship.webp`
+  - `EVT-TPA-2026` — Theatre and Performing Arts Evening → `/images/events/theatre-performing-arts.webp`
+  - `EVT-DOB-2026` — DevOps Automation Bootcamp → `/images/events/devops-automation-bootcamp.webp`
+  - `EVT-DIE-2026` — Design and Innovation Expo → `/images/events/design-innovation-expo.webp`
+  - `EVT-CSC-2026` — Cybersecurity Conference → `/images/events/cybersecurity-conference.webp`
+  - `EVT-DPW-2026` — Digital Photography Workshop → `/images/events/digital-photography-workshop.webp`
+- **6 Dedicated Category Fallbacks** (used for new events without custom `imageUrl` or broken image `onError`):     &#x20;
+  - `fallback-music.webp`, `fallback-technology.webp`, `fallback-sports.webp`, `fallback-conference.webp`, `fallback-theatre.webp`, `fallback-workshops.webp`.
+
+---
+
+### **2. Modified & Added Files**
+
+- **UI & Image Utilities**:     &#x20;
+  - eventImages.ts — `resolveEventImage`, `getCategoryFallbackImage`, and shared `optionalImageUrlSchema`.
+  - CategoryArtwork.tsx — Replaced inline SVG circles/waves, gradients, and decorative slider pills with `<img className="object-cover ...">` + hover zoom (`group-hover:scale-105`), dark gradient scrim (`from-slate-950/65`) keeping top-left category & top-right event code badges legible, descriptive `alt` text, and `onError` category fallback.
+  - EventsDashboardPage.tsx — Enabled card `group` hover zoom and passed event `imageUrl`, `name`, and `venue` while preserving card dimensions and layout.
+  - EventDetailsPage.tsx & BookingDialog.tsx — Displayed the event's photograph consistently on the details header (`h-52 sm:h-64`) and reservation modal (`h-28`).
+  - AdminCreateEventPage.tsx & EventFormModal.tsx — Added an optional **Event Photograph URL** field (accepting local `/images/...` paths or `https://`/`http://` URLs, defaulting to `null` for automatic category fallback).
+  - categories.ts — Removed unused SVG/gradient theme constants.
+- **Backend & Database**:     &#x20;
+  - event.validator.ts — Updated `imageUrl` validation to allow safe local `/images/...` asset paths alongside `https://`/`http://` URLs while blocking path traversal (`..`) and unsafe protocols (`javascript:`), transforming blank strings to `null`.
+  - app.ts — Configured Helmet `contentSecurityPolicy` `imgSrc: ["'self'", 'data:', 'https:']`.
+  - seed.ts — Updated all `12` `DEMO_EVENTS` with their event-specific `imageUrl`.
+  - update-event-images.ts — Non-destructive script executed against `eventsphere_dev`, updating all `12` existing PostgreSQL event rows without resetting tables or altering users/bookings.
+  - start-e2e-server.mjs & capture-screenshots.mjs — Seeded matching `imageUrl` paths and added DOM `img.complete && img.naturalWidth > 0` checks prior to screenshot capture.
+- **Tests & Documentation**:     &#x20;
+  - event-validator.test.ts, EventsDashboard.test.tsx, BookingDialog.test.tsx, and eventsphere.spec.ts.
+  - Updated screenshots (03-events-dashboard.png, 04-search-and-filters.png, 05-booking-dialog.png, 06-booking-success.png, 07-my-bookings.png, 09-admin-create-event.png, 10-admin-manage-events.png, 11-mobile-responsive.png), README.md, IMAGE_SOURCES.md, DEVELOPMENT_STATUS.md, and TEST_REPORT.md.
+
+---
+
+### **3. Actual Verification Results**
+
+- **PostgreSQL Database (`eventsphere_dev`)**: `psql` query verified all `12` existing rows carry their unique `/images/events/*.webp` values intact.
+- **Formatting, Lint, Typecheck & Build (`npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build`)**: All exited `0`.
+- **Backend Vitest (`npm run test:coverage --workspace=backend`)**: **78 / 78 passed** (`20` files: `13` unit + `65` integration) — **94.99% Lines** | **86.12% Branches** | **97.87% Functions**.
+- **Frontend RTL (`npm run test:coverage --workspace=frontend`)**: **20 / 20 passed** (`8` files) — **81.67% Lines** | **78.19% Branches** | **63.82% Functions** (`CategoryArtwork.tsx` at `100%` line/branch/function coverage).
+- **Playwright E2E (`npm run test:e2e`)**: **4 / 4 passed** (`37.2s`, Desktop Chrome + Mobile Chrome Pixel 7), verifying every card `<img>` renders `complete === true && naturalWidth > 0`, unique image URLs, and descriptive `alt` text across desktop and mobile viewports (e2e-results.json).
+- **Screenshots Visually Inspected**: Confirmed crisp photographs, readable badges, booking modal banner, create form image field, and responsive mobile layout in `03`, `04`, `05`, `09`, and `11`.
+- **Git Status & Commits**: Clean working tree at commit `4af61fa` (`596d39e` + `4af61fa`, `40` total commits, `40 / 40` carrying `Co-authored-by:` trailers; not pushed to remote).
+
+The EventSphere project is now completed and working successfully.  Act as a senior software engineer and technical assessment reviewer at Incubyte.  Carefully review the attached original Incubyte Event Ticket Booking System TDD Kata assessment PDF and compare every requirement against our existing implementation.  Perform a complete final compliance audit covering:  1. All mandatory REST API endpoints. 2. Registration, login, JWT and RBAC. 3. PostgreSQL database persistence. 4. Unique event code validation during creation and update. 5. All search and filter requirements. 6. Ticket quantity validation. 7. Prevention of booking past events. 8. Prevention of overselling and concurrent booking issues. 9. Correct ticket price calculation. 10. Preservation of historical booking prices. 11. Booking ownership and cancellation restrictions. 12. Automatic seat restoration. 13. Prevention of double cancellation. 14. Admin event creation, editing, deletion and adding seats. 15. Responsive React and Tailwind frontend. 16. Backend, frontend, integration and E2E tests. 17. Genuine Red-Green-Refactor Git commit history. 18. Mandatory AI co-authorship trailers. 19. README documentation and actual application screenshots. 20. Mandatory My AI Usage section. 21. Actual test reports and coverage. 22. Original AI conversation history in the prompts/ folder. 23. Production build and deployment readiness. 24. Security and absence of committed credentials. 25. Fresh repository and valid commit history.  For every requirement, report:  - Requirement - Implementation file path - Relevant test file - Actual verification result - Status: PASS, FAIL, PARTIAL or NOT REQUIRED  Fix any genuinely missing mandatory requirements using proper TDD practices.  Do not add Razorpay, Stripe, dummy payments, payment gateways or unnecessary features because they are outside the assessment scope.  Mention payment gateway integration as a possible future enhancement in README.md.  Run all existing tests, lint checks, TypeScript checks and production builds.  Verify that all event photographs load correctly and that the latest screenshots reflect the final UI.  Do not fabricate test results, coverage, Git history or AI conversations.  Generate a final compliance report at docs/ASSESSMENT_COMPLIANCE.md.  Do not restart the project or unnecessarily modify existing working functionality.  At the end, clearly report whether the project is ready for Incubyte submission and identify any remaining manual actions.
+
+Formatting `README.md` and `docs/ASSESSMENT_COMPLIANCE.md`, then running `format:check`, `lint`, `typecheck`, and production `build`.
+
+The EventSphere application is complete and working locally. I now want to push the project to my existing GitHub repository using GitHub Desktop and deploy it using Render and Neon PostgreSQL.  Inspect the existing project and prepare it for production deployment.  Requirements:  1. Verify the existing production Dockerfile and Docker configuration. 2. Ensure the Dockerfile builds both the React frontend and Express backend and serves them through a single Render web service. 3. Verify that Express serves the frontend production build correctly. 4. Ensure all frontend API requests use relative /api URLs in production rather than localhost. 5. Ensure Express listens on 0.0.0.0 and process.env.PORT. 6. Verify that /api/health works and returns a successful response when the application is ready. 7. Ensure SPA routing works when refreshing frontend pages. 8. Ensure all local event photographs are included in the production build. 9. Verify Prisma migrations are committed and compatible with Neon PostgreSQL. 10. Identify the exact required production environment variables from the actual code. 11. Support the appropriate direct database connection for migrations, if necessary. 12. Create or verify a safe production startup process that runs pending Prisma migrations before launching the server. It must work on Render's free tier without requiring a paid pre-deploy command. 13. Ensure any Prisma CLI and runtime dependencies needed for migrations exist in the final Docker image. 14. Provide separate, idempotent commands for creating a production administrator and seeding fictional demo events. Do not reset existing bookings or automatically create insecure administrator credentials. 15. Provide a secure way to initialize the Neon database and demo events from my local Windows PowerShell terminal. 16. Verify the .gitignore and .dockerignore files. Exclude credentials, .env files, node_modules and other unnecessary files. 17. Ensure .env.example includes all required variable names without real secrets. 18. Verify GitHub Actions CI configuration, test reports, README and final application screenshots. 19. Run the actual production build, tests and Docker smoke test. 20. Verify all Git commits include required AI co-authorship where applicable. 21. Preserve all existing TDD commits and Git history. 22. Update docs/DEPLOYMENT.md with exact Render, Neon and Windows PowerShell deployment instructions. 23. Commit the genuine deployment preparation changes with appropriate AI co-authorship trailers. 24. Report the exact Render settings, environment variable names, migration commands, production seed commands and any remaining manual actions.  Do not modify unrelated features, regenerate the project, delete existing database records, expose secrets or push the repository externally.  Do not stop my other DeployForge Docker containers.  I will manually create the Neon database, configure Render and push the repository using GitHub Desktop.  Perform actual verification and report genuine results.
+
+Formatting deployment updates and verifying `format:check`, `lint`, `typecheck`, and production `build`.
+
+Building the updated production Docker image with Prisma CLI runtime, OpenSSL, event WebP assets, and automatic startup migration runner.
+
+Running backend unit, PostgreSQL integration, and frontend component test suites.
+
+**EventSphere** has passed both the Incubyte assessment compliance audit and production deployment verification, and is ready to push via GitHub Desktop and deploy to Render + Neon PostgreSQL.
+
+---
+
+### **1. Incubyte Compliance Audit (`docs/ASSESSMENT_COMPLIANCE.md`)**
+
+- Full 25-point requirement compliance matrix written to ASSESSMENT_COMPLIANCE.md.
+- Added explicit mention of payment gateway integration (e.g., Razorpay or Stripe) as a future enhancement outside assessment scope in README.md.
+- **Audit Totals**: **23 PASS**, **2 PARTIAL** (`#20` `My AI Usage` applicant personal reflection placeholder; `#22` `prompts/` awaiting manual chat session exports — no fabricated logs), **0 FAIL**. *(Note: no PDF file is stored inside this workspace; compliance was verified against all mandatory requirements specified in the Master Project Prompt.)*
+
+---
+
+### **2. Deployment Preparation Audit & Updates Applied**
+
+Inspection of Dockerfile identified two issues for Render Free Tier (which has no paid pre-deploy command): `prisma` CLI was previously listed only in `devDependencies` (excluded by `npm ci --omit=dev`), and `CMD` started `server.js` directly without applying pending migrations. Both are now resolved cleanly:
+
+- **backend/package.json & package-lock.json**: Moved `"prisma": "^6.2.1"` into `dependencies` so Prisma CLI is included inside the production runtime stage.
+- **backend/scripts/start-prod.mjs**: Production entrypoint that sets `DIRECT_URL` from `DATABASE_URL` when omitted, runs `prisma migrate deploy --schema=backend/prisma/schema.prisma` synchronously before startup (unless `SKIP_STARTUP_MIGRATIONS=true`), and then loads `backend/dist/server.js` in the same Node PID 1 process so `SIGTERM`/`SIGINT` graceful shutdown remains intact.
+- **Dockerfile**: Installs `openssl` (`apk add --no-cache openssl`) in Stage 2 (`runner`) for Prisma/Neon TLS, preserves `frontend/dist` (including `frontend/dist/images/events/*.webp`), and runs `CMD ["node", "backend/scripts/start-prod.mjs"]`.
+- **env.ts, seed.ts, bootstrap-admin.ts**: Added optional `DIRECT_URL` validation and safe `DIRECT_URL = DIRECT_URL || DATABASE_URL` fallback so PowerShell CLI invocations work with or without explicit `DIRECT_URL`.
+- **.gitignore & .env.example**: Generalized `.env.*` exclusion (`!.env.example`) so no env file with secrets can be committed; documented `SKIP_STARTUP_MIGRATIONS` and `ALLOW_DEMO_SEED` flags cleanly. Verified apiClient.ts and all frontend sources contain zero hardcoded `localhost` or `127.0.0.1` API URLs.
+- **DEPLOYMENT.md**: Updated with exact Render settings, required env vars, and step-by-step Windows PowerShell commands.
+
+---
+
+### **3. Verified Checks, Tests & Docker Smoke Test**
+
+- **Code Quality & Build (`npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build`)**: All exited `0`.
+- **Docker Build & Container Smoke Test (`docker build -t eventsphere:verify .`)**:     &#x20;
+  - Stage 2 `npm ci --omit=dev` installed Prisma CLI + runtime dependencies cleanly.
+  - Started `eventsphere-smoke` container (`NODE_ENV=production`, `PORT=10000`, omitting `DIRECT_URL` to test fallback) against local PostgreSQL `eventsphere_dev`:     &#x20;
+    - Container logs confirmed: `Running pending Prisma migrations before starting EventSphere server...` → `1 migration found in prisma/migrations` → `No pending migrations to apply.` → `"port":10000,"env":"production","msg":"EventSphere API server started"`.
+    - `GET /api/health` → HTTP `200`, `{"status":"ok","service":"eventsphere-api","database":"connected"}`.
+    - `GET /events` (SPA deep-link refresh) → HTTP `200` (`text/html; charset=UTF-8`).
+    - `GET /images/events/cloud-engineering-summit.webp` → HTTP `200` (`image/webp`, `109,310` bytes).
+    - `GET /api/docs/` → HTTP `200`.
+    - `GET /api/unknown` → HTTP `404` (`application/json`).
+  - Stopped only temporary `eventsphere-smoke`; `eventsphere-postgres-dev`, `eventsphere-postgres-test`, and all `deployforge-*` containers remain untouched and healthy.
+- **Test Suites (`npm test` & `npm run test:e2e`)**:     &#x20;
+  - Backend: **5 unit files (`13 / 13` passed)** + **15 integration files (`65 / 65` passed)** = **78 / 78 passed**.
+  - Frontend RTL: **8 files (`20 / 20` passed)**.
+  - Playwright E2E: **4 / 4 passed (`42.8s`)** across Desktop Chrome and Mobile Chrome (`e2e-results.json` refreshed).
+- **Git & Secrets Hygiene**:     &#x20;
+  - `On branch main` — `nothing to commit, working tree clean` at `f4938f1`.
+  - `42 / 42` commits preserve sequential Red-Green-Refactor history and carry `Co-authored-by:` trailers.
+  - `git ls-files .env* *.pem *.key *secret* *dump*` returned only .env.example.
+
+---
+
+### **4. Exact Render Settings & Production Environment Variables**
+
+Configure these in **Render → New Web Service**:
+
+- **Runtime**: `Docker`
+- **Dockerfile Path**: `./Dockerfile`
+- **Branch**: `main`
+- **Pre-Deploy Command**: Leave **empty** (container startup runs `prisma migrate deploy` automatically on Free Tier)
+- **Health Check Path**: `/api/health`
+
+**Render Environment Variables**:
+
+- `NODE_ENV` = `production`
+- `PORT` = `5000` (Render binds dynamically; Express uses `0.0.0.0:${PORT}`)
+- `DATABASE_URL` = Neon **pooled** connection string ending in `?sslmode=require`
+- `DIRECT_URL` = Neon **direct** (unpooled) connection string ending in `?sslmode=require`
+- `JWT_SECRET` = Cryptographically random secret (>= 32 chars, not starting with `dev_only_`)
+- `JWT_EXPIRES_IN` = `15m`
+- `ENABLE_SWAGGER` = `true` (or `false` to disable `/api/docs`)
+- `LOG_LEVEL` = `info`
+- `AUTH_RATE_LIMIT_WINDOW_MS` = `900000` *(optional)*
+- `AUTH_RATE_LIMIT_MAX` = `20` *(optional)*
+- `SKIP_STARTUP_MIGRATIONS` = `false` *(optional)*
+
+---
+
+### **5. Local Windows PowerShell Commands for Neon Setup & Seeding**
+
+Run from `[REDACTED_WORKSPACE_PATH]` in Windows PowerShell using your Neon connection strings:
+
+```
+powershell
+```
+
+\# 1. Set temporary Neon credentials in current PowerShell session only
+
+$env:DATABASE_URL = "postgresql://\<user>:\<password>@\<ep-host>-pooler.\<region>.aws.neon.tech/\<db>?sslmode=require"
+
+$env:DIRECT_URL = "postgresql://\<user>:\<password>@\<ep-host>.\<region>.aws.neon.tech/\<db>?sslmode=require"
+
+\# 2. Apply Prisma migrations manually (or let Render startup run it automatically)
+
+npm run db:migrate:deploy
+
+\# 3. Bootstrap production administrator (password >= 12 chars, idempotent)
+
+$env:ADMIN_NAME = "Platform Administrator"
+
+$env:ADMIN_EMAIL = "admin\@yourdomain.com"
+
+$env:ADMIN_PASSWORD = "\<strong-unique-password-12+-chars>"
+
+npm run db:bootstrap-admin
+
+\# 4. Optionally seed the 12 fictional demo events without touching bookings/users
+
+$env:NODE_ENV = "production"
+
+$env:ALLOW_DEMO_SEED = "true"
+
+npm run db:seed
+
+\# 5. Clear temporary credentials from PowerShell session
+
+Remove-Item Env:DATABASE_URL, Env:DIRECT_URL, Env:ADMIN_NAME, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD, Env:NODE_ENV, Env:ALLOW_DEMO_SEED -ErrorAction SilentlyContinue
+
+---
+
+### **6. Verdict & Remaining Manual Actions**
+
+**Ready for Incubyte submission** after completing your manual actions:
+
+1. **GitHub Push**: Push `main` via **GitHub Desktop** (**Push origin** / **Publish branch**) to trigger `.github/workflows/ci.yml`.
+2. **Neon + Render Provisioning**: Create the Neon PostgreSQL project, configure Render Web Service with the variables above, and run `db:bootstrap-admin` (plus optional `db:seed`) from PowerShell.
+3. **Final Submission Files**: Export genuine ChatGPT and Antigravity chat histories into `prompts/` (see prompts/README.md) and fill in `Applicant Reflection & Manual Contributions` under `## My AI Usage` in README.md.
+
+The EventSphere project has been pushed successfully to GitHub, but the first GitHub Actions CI workflow failed.  Repository: [https://github.com/mohit05-n/EventSphere-TicketBooking](https://github.com/mohit05-n/EventSphere-TicketBooking)  Failed workflow: [https://github.com/mohit05-n/EventSphere-TicketBooking/actions/runs/49011946325](https://github.com/mohit05-n/EventSphere-TicketBooking/actions/runs/49011946325)  Commit: f4938f1  Actual error:  backend/tests/unit/docs-and-static.test.ts:28  AssertionError: expected 404 to be 200  Failing test: OpenAPI docs and static SPA serving > serves built frontend SPA fallback for non-API routes without intercepting /api 404s.  The likely root cause is that .github/workflows/ci.yml executes unit tests before building the frontend. The failing test depends on frontend/dist/index.html, which does not exist in a fresh GitHub Actions environment.  Perform the following:  1. Inspect the current CI workflow and failing test. 2. Confirm the root cause. 3. Correct the CI execution order so the required frontend build exists before tests that depend on it. 4. Consider using an isolated temporary static HTML fixture for the unit test, if appropriate, while retaining a real production build smoke test. 5. Verify Express SPA fallback routing and API 404 handling. 6. Verify compatibility with the Ubuntu GitHub Actions environment, including case-sensitive file paths. 7. Review the Node.js 20 deprecation warnings for checkout, setup-node and upload-artifact actions. Update to supported compatible action versions where appropriate. 8. Run all lint, formatting, TypeScript, unit, integration, coverage, build and Playwright E2E checks. 9. Verify the pipeline works from a clean environment without relying on previously generated local build files. 10. Fix any additional genuine CI failures discovered. 11. Do not skip tests, weaken assertions or use continue-on-error to hide failures. 12. Preserve all existing Git and TDD history. 13. Create a descriptive fix commit with the mandatory AI co-authorship trailer. 14. Update relevant test reports and documentation if required.  Suggested commit message: fix(ci): build frontend before SPA integration checks  Do not regenerate the project, modify unrelated business logic or push automatically. I will push the fix using GitHub Desktop.  Implement the fix directly and report actual verification results.
+
+The EventSphere project has been pushed successfully to GitHub, but the first GitHub Actions CI workflow failed.  Repository: [https://github.com/mohit05-n/EventSphere-TicketBooking](https://github.com/mohit05-n/EventSphere-TicketBooking)  Failed workflow: [https://github.com/mohit05-n/EventSphere-TicketBooking/actions/runs/49011946325](https://github.com/mohit05-n/EventSphere-TicketBooking/actions/runs/49011946325)  Commit: f4938f1  Actual error:  backend/tests/unit/docs-and-static.test.ts:28  AssertionError: expected 404 to be 200  Failing test: OpenAPI docs and static SPA serving > serves built frontend SPA fallback for non-API routes without intercepting /api 404s.  The likely root cause is that .github/workflows/ci.yml executes unit tests before building the frontend. The failing test depends on frontend/dist/index.html, which does not exist in a fresh GitHub Actions environment.  Perform the following:  1. Inspect the current CI workflow and failing test. 2. Confirm the root cause. 3. Correct the CI execution order so the required frontend build exists before tests that depend on it. 4. Consider using an isolated temporary static HTML fixture for the unit test, if appropriate, while retaining a real production build smoke test. 5. Verify Express SPA fallback routing and API 404 handling. 6. Verify compatibility with the Ubuntu GitHub Actions environment, including case-sensitive file paths. 7. Review the Node.js 20 deprecation warnings for checkout, setup-node and upload-artifact actions. Update to supported compatible action versions where appropriate. 8. Run all lint, formatting, TypeScript, unit, integration, coverage, build and Playwright E2E checks. 9. Verify the pipeline works from a clean environment without relying on previously generated local build files. 10. Fix any additional genuine CI failures discovered. 11. Do not skip tests, weaken assertions or use continue-on-error to hide failures. 12. Preserve all existing Git and TDD history. 13. Create a descriptive fix commit with the mandatory AI co-authorship trailer. 14. Update relevant test reports and documentation if required.  Suggested commit message: fix(ci): build frontend before SPA integration checks  Do not regenerate the project, modify unrelated business logic or push automatically. I will push the fix using GitHub Desktop.  Implement the fix directly and report actual verification results.
+
+Removed local `frontend/dist` and `backend/dist` build artifacts to simulate a clean checkout, and running `lint`, `format:check`, and `typecheck`.
+
+Verified all 5 backend unit test files (13 tests, including `docs-and-static.test.ts`) pass without pre-built `frontend/dist`; waiting for frontend RTL suite to finish.
+
+Building fresh `frontend/dist` and `backend/dist` production artifacts.
+
+Detected ephemeral test DB (`tmpfs`) needs `db:migrate:test` after server restart; waiting for current run to exit before applying test migrations and re-running.
+
+Applied test migrations and running full backend + frontend unit/integration suites with V8 coverage.
+
+`npm run test:coverage` passed all 78 backend and 20 frontend tests (`94.99%` / `81.67%` line coverage); waiting for Playwright E2E checks to finish.
+
+Fixed the GitHub Actions CI failure, eliminated Node.js 20 action deprecation warnings, verified clean-checkout execution locally without relying on prior build files, and committed the changes without pushing.
+
+---
+
+### **1. Root Cause Confirmed**
+
+- In ci.yml at commit `f4938f1`, `npm run test:unit` ran **before** `npm run build`.
+- In docs-and-static.test.ts, the SPA fallback test resolved `../frontend/dist` directly. Because `frontend/dist/` is gitignored and did not exist in a fresh runner checkout before `npm run build`, createApp saw `fs.existsSync(indexHtmlPath) === false`, skipped mounting static/SPA fallback middleware, and returned HTTP `404` for `GET /events` instead of `200`.
+
+---
+
+### **2. Fixes Applied**
+
+1. **Isolated SPA & Static Unit Test (docs-and-static.test.ts)**:     &#x20;
+   - Uses `fs.mkdtempSync(path.join(os.tmpdir(), 'eventsphere-spa-unit-'))` with a temporary `index.html` (`<div id="root"></div>`) and static asset (`assets/health.txt`), verifying `GET /assets/health.txt` (`200`), `GET /events` (`200` + `<div id="root">`), and `GET /api/does-not-exist` (`404` JSON `NOT_FOUND`), then removes the temp directory in `afterAll`. Unit tests no longer depend on pre-built `dist/` artifacts.
+2. **Real Production Build SPA & Asset Smoke Script (verify-prod-build.mjs)**:     &#x20;
+   - Imports the compiled app.ts (`backend/dist/app.js`) serving the real frontend/dist/index.html bundle and verifies `GET /api/health` (`200`), `GET /events` (`200` + `<div id="root">`), `GET /images/events/cloud-engineering-summit.webp` (`200` `image/webp`), and `GET /api/does-not-exist` (`404` JSON `NOT_FOUND`).
+3. **CI Pipeline Order & Action Runtime Updates (ci.yml)**:     &#x20;
+   - Updated `actions/checkout@v6`, `actions/setup-node@v6` (`node-version: '22'`, `cache: 'npm'`), and `actions/upload-artifact@v6` (Node 24-backed action majors).
+   - Updated execution sequence: `npm ci` → `db:generate` → `db:migrate:test` → `lint` → `format:check` → `typecheck` → `test:unit` → **`npm run build`** → **`node backend/scripts/verify-prod-build.mjs`** → `test:integration` → `test:coverage` → `playwright install --with-deps chromium` → `test:e2e` → `upload-artifact`.
+4. **Linux Compatibility (start-e2e-server.mjs)**:     &#x20;
+   - Updated dynamic ESM imports to use `pathToFileURL(...)` for clean cross-platform path resolution across Ubuntu and Windows, and verified all `269` relative imports across `backend/`, `frontend/`, and `e2e/` match exact filename casing (`0` mismatches).
+5. **Updated Verification Artifacts**:     &#x20;
+   - Updated TEST_REPORT.md and e2e-results.json.
+
+---
+
+### **3. Clean-Environment Verification Results**
+
+- **Clean Checkout Unit Test Check (with `frontend/dist` and `backend/dist` deleted)**:     &#x20;
+  - `npm run lint`, `npm run format:check`, `npm run typecheck` — exited `0`.
+  - `npm run test:unit` (with no `dist/` present) — **5 backend unit files (`13 / 13` passed, including `docs-and-static.test.ts`)** + **8 frontend RTL files (`20 / 20` passed)**.
+- **Production Build & SPA Smoke Verification**:     &#x20;
+  - `npm run build` — Vite + TypeScript compiled cleanly (`0` errors).
+  - `node backend/scripts/verify-prod-build.mjs` — `Production build SPA, static assets, health, and API 404 smoke check passed.`
+- **Full Coverage Suite (`npm run test:coverage`)**:     &#x20;
+  - Backend Unit + Integration: **20 files, `78 / 78` passed** (**94.99% Lines**, **86.12% Branches**, **97.87% Functions**).
+  - Frontend RTL: **8 files, `20 / 20` passed** (**81.67% Lines**, **78.19% Branches**, **63.82% Functions**).
+- **Playwright E2E (`npm run test:e2e`)**:     &#x20;
+  - **4 / 4 passed (`33.4s`)** across Desktop Chrome and Mobile Chrome (`chromium` `8.0s` / `1.2s`, `mobile-chrome` `16.0s` / `5.6s`).
+- **Git Status & Commit**:     &#x20;
+  - Clean working tree on `main` at commit **`5e23581`** (`fix(ci): build frontend before SPA integration checks`), ahead of `origin/main` by `1` commit (`43 / 43` total commits carry `Co-authored-by:` trailers).
+
+---
+
+### **4. Next Step**
+
+Push commit `5e23581` to `origin/main` using **GitHub Desktop** (**Push origin**) to trigger the updated GitHub Actions CI run cleanly.
+
+EventSphere is now successfully deployed on Render.  Live URL: [https://eventsphere-ticketbooking.onrender.com](https://eventsphere-ticketbooking.onrender.com)  Neon PostgreSQL connectivity, Prisma migrations, JWT configuration and production server startup are all successful.  Now complete the following final tasks:  1. Fix backend/prisma/seed.ts so production seeding creates only the 12 fictional events with their respective photographs. 2. Never create predefined demo administrator or user accounts in production. 3. Preserve local development demo account behavior. 4. Add meaningful regression tests using TDD. 5. Verify the existing db:bootstrap-admin command. 6. Add a small notice to the public application stating that this is a demonstration platform with fictional events and no real payments. 7. Verify and fix any remaining GitHub Actions CI failures. 8. Run all tests and production build verification. 9. Update README.md with the actual live deployment URL. 10. Update docs/DEPLOYMENT.md with secure production seeding instructions. 11. Preserve all existing Git and TDD history. 12. Commit changes with mandatory AI co-authorship trailers.  Do not restart the project, reset databases, expose credentials, add payment integration or modify unrelated functionality.  Do not connect to my production database yourself. I will initialize it manually using PowerShell.  Do not push automatically. I will use GitHub Desktop.  Report actual test results and remaining manual steps.
+
+Running `AuthPages.test.tsx` to observe the failing RED assertion for the public demonstration notice.
+
+Formatting modified files and running `format:check`, `lint`, `typecheck`, and production `build`.
+
+Running full backend unit/integration and frontend RTL test suites with V8 coverage.
+
+Backend (`82 / 82` passed across 21 files, `94.99%` line coverage) and frontend (`21 / 21` passed across 8 files, `81.83%` line coverage) passed; waiting for Playwright E2E checks to finish.
+
+All requested tasks are complete, verified, and committed cleanly on `main` (without pushing automatically or connecting to your production Neon database).
+
+---
+
+### **1. Secure Production Seeding (`backend/prisma/seed.ts`) & TDD Verification**
+
+- **Production Seed Behavior (seed.ts)**:     &#x20;
+  - Updated `main()` so that when `NODE_ENV=production` (and `ALLOW_DEMO_SEED=true`), only the **12 fictional events** and their `/images/events/*.webp` photographs are upserted (`update: {}`, preserving existing bookings, ticket counts, and seat capacity).
+  - **Predefined demo accounts (`user@eventsphere.local`, `admin@eventsphere.local`) are skipped in production** (`if (!isProduction)`), while local development (`NODE_ENV=development`) continues to create both local demo accounts idempotently.
+- **TDD Regression Suite (seed-and-bootstrap.test.ts)**:     &#x20;
+  - **Red (`4ac4889`)**: Executed `seed-and-bootstrap.test.ts` against `eventsphere_test` and observed failure (`AssertionError: expected 2 to have a length of +0`) confirming `seed.ts` previously created 2 demo accounts under `NODE_ENV=production`.
+  - **Green (`958b716`)**: Applied the `isProduction` guard; all **4 / 4 tests passed** (`ALLOW_DEMO_SEED` guard, 12 production events with 0 demo users + idempotency with existing booking preservation, local dev demo accounts preserved, and bootstrap-admin.ts weak-password rejection + idempotent `ADMIN` creation).
+
+---
+
+### **2. Public Demonstration Platform Notice (`DemoNotice`)**
+
+- Created DemoNotice.tsx displaying:\
+  &#x20;  *"EventSphere is a demonstration platform with fictional events and simulated ticket reservations — no real payments are processed."*
+- Rendered cleanly on LoginPage.tsx, RegisterPage.tsx, and MainLayout.tsx footer.
+- **TDD (AuthPages.test.tsx)**: Observed Red failure first before adding `DemoNotice.tsx`, then verified **4 / 4** tests pass cleanly (`100%` line/branch/function coverage on `DemoNotice.tsx`).
+
+---
+
+### **3. GitHub Actions CI & Verification Results**
+
+- **GitHub Actions Status (`mohit05-n/EventSphere-TicketBooking`)**: Checked public GitHub API workflow runs — commit `5e23581` completed with **`conclusion: "success"`** (run ID `49015770686`), confirming all CI fixes (`npm run build` before `verify-prod-build.mjs`, isolated temp static fixture in `docs-and-static.test.ts`, and Node 24-backed `@v6` actions) resolved the pipeline cleanly.
+- **Local Verification After Code Changes**:     &#x20;
+  - `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build` — all exited `0`.
+  - `node backend/scripts/verify-prod-build.mjs` — `Production build SPA, static assets, health, and API 404 smoke check passed.`
+  - **Backend Vitest (`npm run test:coverage --workspace=backend`)**: **21 files, `82 / 82` passed** (**94.99% Lines** | **86.12% Branches** | **97.87% Functions**).
+  - **Frontend RTL (`npm run test:coverage --workspace=frontend`)**: **8 files, `21 / 21` passed** (**81.83% Lines** | **78.39% Branches** | **64.08% Functions**).
+  - **Playwright E2E (`npm run test:e2e`)**: **4 / 4 passed (`28.2s`)** across Desktop Chrome and Pixel 7 Mobile Chrome (`e2e-results.json`).
+  - **Screenshots & Reports**: Captured updated screenshots (including 01-login.png with `DemoNotice`) and updated TEST_REPORT.md.
+
+---
+
+### **4. Updated Documentation & Git Commits**
+
+- **README.md** & **ASSESSMENT_COMPLIANCE.md**: Added live Render URL (`https://eventsphere-ticketbooking.onrender.com`) and live Swagger UI URL (`https://eventsphere-ticketbooking.onrender.com/api/docs`).
+- **DEPLOYMENT.md**: Updated Windows PowerShell initialization instructions clarifying production seeding (`ALLOW_DEMO_SEED=true`) inserts only the 12 fictional events + photos without creating demo accounts.
+- **Commits (`main`, `47 / 47` carrying `Co-authored-by:` trailers)**:     &#x20;
+  - `4ac4889` — `test(seed): add failing production seed and bootstrap-admin regression tests`
+  - `958b716` — `fix(seed): seed only fictional events without demo accounts in production`
+  - `f9300b0` — `feat(ui): add demonstration platform notice to public and attendee views`
+  - `5d0073e` — `docs(deploy): update README with live Render URL, secure seeding docs, and screenshots`
+
+---
+
+### **5. Remaining Manual Steps (For You to Execute)**
+
+1. **Push via GitHub Desktop**: Push the `4` new commits on `main` (`4ac4889` .. `5d0073e`) to GitHub using **GitHub Desktop** (this updates your live Render deployment automatically and triggers a fresh CI verification run).
+2. **Initialize Production Admin & Events via Local Windows PowerShell** (against your Neon database):  &#x20;
+   ```
+   powershell
+   ```
+   $env:DATABASE_URL = "\<Neon pooled connection string with ?sslmode=require>"
+
+   $env:DIRECT_URL = "\<Neon direct connection string with ?sslmode=require>"
+
+   \# Create your production ADMIN account securely (12+ chars)
+
+   $env:ADMIN_NAME = "Platform Administrator"
+
+   $env:ADMIN_EMAIL = "\<your-admin-email>"
+
+   $env:ADMIN_PASSWORD = "\<strong-unique-password-12+-chars>"
+
+   npm run db:bootstrap-admin
+
+   \# Seed ONLY the 12 fictional events & WebP images (no demo accounts created)
+
+   $env:NODE_ENV = "production"
+
+   $env:ALLOW_DEMO_SEED = "true"
+
+   npm run db:seed
+
+   \# Clear session variables afterward
+
+   Remove-Item Env:DATABASE_URL, Env:DIRECT_URL, Env:ADMIN_NAME, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD, Env:NODE_ENV, Env:ALLOW_DEMO_SEED -ErrorAction SilentlyContinue
+3. **Verify Live Site**: Visit `https://eventsphere-ticketbooking.onrender.com`, sign in with a newly registered user or your bootstrapped admin account, and confirm all 12 event photos, bookings, cancellations, and demonstration notice work as expected.
+4. **Submission Prep**: Export your genuine ChatGPT and Google Antigravity session histories into prompts/ and complete your personal reflection under `## My AI Usage` in README.md.
+
+EventSphere is now successfully developed, uploaded to GitHub and deployed on Render with Neon PostgreSQL.  GitHub repository: [https://github.com/mohit05-n/EventSphere-TicketBooking](https://github.com/mohit05-n/EventSphere-TicketBooking)  Live application: [https://eventsphere-ticketbooking.onrender.com](https://eventsphere-ticketbooking.onrender.com)  The production database connection and registration errors have been resolved through Render environment configuration. The live application is now working.  Perform the final Incubyte assessment submission audit.  1. Compare every requirement against the original Incubyte assessment PDF. 2. Verify all mandatory API endpoints and business rules. 3. Verify user registration, login, JWT, RBAC, event management, booking and cancellation. 4. Verify concurrent booking protection and double cancellation prevention. 5. Verify production seed security and administrator bootstrap. 6. Run the complete backend, frontend, integration and E2E test suites using isolated local test databases. 7. Run lint, formatting, TypeScript and production build checks. 8. Verify the production Docker configuration. 9. Update docs/test-reports/TEST_REPORT.md with actual latest test results and coverage. 10. Verify the genuine Red-Green-Refactor Git history. 11. Verify AI co-authorship trailers in every applicable commit. 12. Check that README.md includes the live application URL, setup instructions, architecture, API endpoints, screenshots and My AI Usage section. 13. Update application screenshots to reflect the final event photographs and UI. 14. Document the production deployment and Render free-tier cold-start behavior. 15. Document the actual deployment troubleshooting involving database URL formatting and JWT configuration. 16. Check the entire Git history and tracked files for exposed production credentials. 17. Verify the prompts/ folder contains complete original AI conversations. Identify any missing exports that I must manually provide. 18. Identify any placeholders or incomplete sections in the README. 19. Verify that no unnecessary dependencies or files are included. 20. Generate a final docs/ASSESSMENT_COMPLIANCE.md report with PASS, FAIL or PARTIAL status for every mandatory requirement. 21. Create final descriptive Git commits with mandatory AI co-authorship trailers.  Do not fabricate test results, AI conversation history, personal reflections or manual contributions.  Do not rewrite Git history, reset databases, connect automated tests to Neon production, add Razorpay, add Vercel deployment or modify unrelated working features.  Do not push automatically. I will review the changes and push them using GitHub Desktop.  At completion, provide: - Actual test results - Coverage percentages - Assessment compliance status - Remaining manual tasks - Git status - Final submission links  Do not restart the project or repeat completed development phases.
+
+Both EventSphere PostgreSQL containers (`5432` dev and `5433` test) are healthy. Waiting for the format, lint, typecheck, and production build checks (`task-1616`) to finish before running the Docker verification and full test suites.
+
+The production Docker image (`eventsphere:verify`) built cleanly. Waiting for the backend and frontend coverage suite (`task-1631`) to complete against the isolated test PostgreSQL database before running the Docker container smoke probe and Playwright E2E suite.
+
+The final Incubyte assessment submission audit for **EventSphere** is complete, verified against isolated local PostgreSQL (`eventsphere-postgres-test` on port `5433`), and committed on `main` at `d9cb19f`.
+
+---
+
+### **1. Actual Test & Build Verification Results**
+
+- **Formatting, Lint, TypeScript & Build**:     &#x20;
+  - `npm run format:check`: **Passed** (Prettier code style verified across all files, re-checked after report edits).
+  - `npm run lint`: **Passed** (0 errors).
+  - `npm run typecheck`: **Passed** (strict TypeScript clean on `backend` and `frontend`).
+  - `npm run build`: **Passed** (`frontend` Vite bundle built in `3.70s` + `backend` `tsc` compiled cleanly).
+  - `node backend/scripts/verify-prod-build.mjs`: **Passed** (`Production build SPA, static assets, health, and API 404 smoke check passed`).
+- **Backend Suite (`npm run test:coverage --workspace=backend`)**:     &#x20;
+  - **21 / 21 files passed — 82 / 82 tests passed** in `31.31s` (`13` unit tests across 5 files + `69` real PostgreSQL integration tests across 16 files, including `seed-and-bootstrap.test.ts`).
+- **Frontend Suite (`npm run test:coverage --workspace=frontend`)**:     &#x20;
+  - **8 / 8 files passed — 21 / 21 tests passed** in `9.53s`.
+- **Playwright E2E Suite (`npm run test:e2e`)**:     &#x20;
+  - **4 / 4 passed** in `27.5s` (`0` skipped):     &#x20;
+    - `[chromium]` User journey (`6.9s`) & Admin journey (`1.2s`)
+    - `[mobile-chrome]` User journey (`11.4s`) & Admin journey (`5.7s`)
+- **Docker Production Build & Runtime Smoke Verification**:     &#x20;
+  - `docker build -t eventsphere:verify .`: **Passed** (`47s`, multi-stage build with `openssl` and `start-prod.mjs`).
+  - Container smoke test against `eventsphere-postgres-test`: HTTP `200` on `/api/health` (`"status":"ok","database":"connected"`), HTTP `200` on `/events` SPA fallback, HTTP `200` on `/images/events/live-music-festival.webp`, HTTP `200` on `/api/docs/`, and HTTP `404` on `/api/nonexistent` (temporary test container and `eventsphere:verify` image removed cleanly afterward).
+
+---
+
+### **2. Actual Coverage Percentages (V8)**
+
+- **Backend (`vitest --coverage`)**: **94.99%** Statements / **86.12%** Branches / **97.87%** Functions / **94.99%** Lines     &#x20;
+  - Controllers `97.01%` lines, Repositories `99.23%` lines, Services `96.02%` lines, Validators `97.98%` lines, Routes `96.77%` lines, OpenAPI `100%` lines.
+- **Frontend (`vitest --coverage`)**: **81.83%** Statements / **78.39%** Branches / **64.08%** Functions / **81.83%** Lines
+
+---
+
+### **3. Assessment Compliance Summary**
+
+Full 25-point audit recorded in ASSESSMENT_COMPLIANCE.md and TEST_REPORT.md:
+
+- **PASS (23 / 25)**: All mandatory REST endpoints, JWT + RBAC, PostgreSQL integrity constraints, duplicate event code rejection, search/filter/pagination, quantity & past-event rules, atomic booking/cancellation & concurrency row-locking, historical price preservation, double-cancellation prevention, admin workflows, responsive UI with 11 updated screenshots (docs/screenshots/), 82 backend + 21 frontend + 4 E2E tests, genuine sequential Red-Green-Refactor Git history, AI co-authorship trailers (`48 / 48` commits including `d9cb19f`), Render cold-start + `DATABASE_URL`/`JWT_SECRET` troubleshooting docs (DEPLOYMENT.md & README.md), Docker/CI verification, and secrets hygiene (`0` committed `.env` or secret values; `npm audit --omit=dev` triaged with 7 transitive/major advisories on build-time `@prisma/config`, breaking v7 `react-router`, and breaking v4 `zod` left without unsafe breaking upgrades).
+- **PARTIAL (2 / 25 — awaiting manual applicant completion)**:     &#x20;
+  1. `README.md` (`## My AI Usage` -> `Applicant Reflection & Manual Contributions`): contains a placeholder prompt intentionally left for your own genuine review notes and reflection.
+  2. `prompts/`: contains prompts/README.md instructions only; genuine exported ChatGPT and Antigravity session transcripts still need to be added manually.
+- *(Note: No assessment `.pdf` file is stored in this workspace, so requirements were audited against the master project specification.)*
+
+---
+
+### **4. Remaining Manual Tasks**
+
+1. **Push `d9cb19f` via GitHub Desktop**: Push the `1` commit ahead of `origin/main` so GitHub, GitHub Actions CI, and Render reflect the final documentation and audit updates.
+2. **Confirm Production Neon Seed & Admin Bootstrap**: If not already run since adding production-only event seeding (`958b716`), follow DEPLOYMENT.md from your local PowerShell session (`npm run db:bootstrap-admin` and `NODE_ENV=production` + `ALLOW_DEMO_SEED=true` `npm run db:seed`).
+3. **Add Genuine AI Conversation Exports**: Save your original ChatGPT export(s) and final Antigravity session export inside prompts/.
+4. **Complete Personal Reflection**: Replace the placeholder prompt under `Applicant Reflection & Manual Contributions` in README.md.
+
+---
+
+### **5. Git Status & Submission Links**
+
+- **Git Status**: Clean working tree on `main` at commit `d9cb19f` (`ahead of 'origin/main' by 1 commit`, zero untracked files or transient `debug.log`, zero secrets committed).
+- **GitHub Repository**: [https://github.com/mohit05-n/EventSphere-TicketBooking](https://github.com/mohit05-n/EventSphere-TicketBooking)
+- **Live Application (Render)**: [https://eventsphere-ticketbooking.onrender.com](https://eventsphere-ticketbooking.onrender.com)
+- **Live Swagger API Docs**: [https://eventsphere-ticketbooking.onrender.com/api/docs](https://eventsphere-ticketbooking.onrender.com/api/docs)
+- **Audit & Report Files**:     &#x20;
+  - ASSESSMENT_COMPLIANCE.md
+  - TEST_REPORT.md
+  - e2e-results.json
+  - DEPLOYMENT.md
+  - README.md
+
+The EventSphere project is completed and deployed. I am now preparing the mandatory AI conversation history for Incubyte assessment submission.  Inspect the existing prompts/ directory.  Help me identify all Antigravity conversation sessions used for this project and locate their genuine conversation exports.  If native conversation export is supported, guide me through exporting each session in its original format.  Do not generate, reconstruct, summarize or fabricate conversation history.  Verify the manually added ChatGPT and Antigravity conversation files for accidentally exposed credentials, database passwords, JWT secrets, administrator passwords and personal information.  Only redact information permitted by the Incubyte assessment. Preserve all other conversation content, timestamps and message sequences.  Verify that the prompts/ folder contains the actual conversation histories rather than only README instructions.  Report any missing conversation exports and remaining manual actions.  Do not modify application functionality or push automatically.
+
+### **1. Current `prompts/` Directory Inspection**
+
+- **Location**: `prompts/`
+- **Status**: **Missing genuine conversation exports** — currently contains **only** `prompts/README.md` (`1,406` bytes).
+- Because no manually exported ChatGPT or Antigravity files have been added to `prompts/` yet, there are no added conversation files in the repo to verify or commit yet.
+
+---
+
+### **2. Antigravity Conversation Sessions Identified**
+
+Queried the local Antigravity `ConversationService` (`ListConversations`) and inspected `[REDACTED_USER_PATH]\.gemini\antigravity\brain\`:
+
+1. **Primary (and Only) EventSphere Session**
+   - **Conversation ID**: `[REDACTED_SESSION_ID_1]`
+   - **Title**: `EventSphere TDD Assessment Setup`
+   - **Workspace / Project ID**: `[REDACTED_WORKSPACE_PATH]` (`[REDACTED_PROJECT_ID_1]`)
+   - **Created**: `2026-12-12T08:07:41Z` (`2026-12-12 13:37:41 IST`) — Active through `2026-12-13` (this current session)
+   - **Child / Subagent Sessions**: **None** (`0` child conversations and `0` `invoke_subagent` calls — all EventSphere implementation, photography replacement, CI fixes, audit, and verification happened inside this single root conversation).
+   - **Genuine Unedited Local Files**:     &#x20;
+     - Full untruncated transcript: `[REDACTED_USER_PATH]\.gemini\antigravity\brain\[REDACTED_SESSION_ID_1]\.system_generated\logs\transcript_full.jsonl` (`3,420,103` bytes)
+     - Compact transcript: `[REDACTED_USER_PATH]\.gemini\antigravity\brain\[REDACTED_SESSION_ID_1]\.system_generated\logs\transcript.jsonl` (`2,532,031` bytes)
+     - Conversation DB: `[REDACTED_USER_PATH]\.gemini\antigravity\conversations\[REDACTED_SESSION_ID_1].db`
+2. **Earlier Superseded Draft Session (Separate Workspace — Not EventSphere)**
+   - **Conversation ID**: `[REDACTED_SESSION_ID_2]`
+   - **Title**: `Eventora TDD Assessment Plan`
+   - **Workspace / Project ID**: `[REDACTED_WORKSPACE_PATH]` (`[REDACTED_PROJECT_ID_2]`)
+   - **Timestamps**: `2026-12-12T07:20:58Z` – `2026-12-12T07:53:10Z` (`12:50 – 13:23 IST`, before EventSphere was created). Because this belongs to the abandoned `[REDACTED_WORKSPACE_PATH]` directory rather than `[REDACTED_WORKSPACE_PATH]`, exclude it unless you also wish to document your initial exploratory draft.
+
+---
+
+### **3. How to Export Your Genuine Conversations**
+
+#### **A. Google Antigravity (`[REDACTED_SESSION_ID_1]`)**
+
+`agy` CLI is not installed on `PATH` (and `[REDACTED_USER_PATH]\.gemini\antigravity\bin\` contains only `agentapi.bat` and `webm_encoder.exe`), so use one of these genuine local exports **after closing or ending this active turn** (so the final messages flush to disk completely):
+
+- **Option 1 — Original Raw JSONL Transcript (Direct, Unedited)**: Copy the complete untruncated Antigravity transcript directly into `prompts/`:  &#x20;
+  ```
+  powershell
+  ```
+  Copy-Item \`
+
+  "[REDACTED_USER_PATH]\\.gemini\antigravity\brain\[REDACTED_SESSION_ID_1]\\.system_generated\logs\transcript_full.jsonl" \`
+
+  "[REDACTED_WORKSPACE_PATH]\prompts\antigravity-eventsphere-session.jsonl"
+- **Option 2 — Markdown Export via Antigravity UI / Community Exporter**:     &#x20;
+  - In Antigravity UI, use any available conversation export/download option in your UI menu, or use the open-source `antigravity-history` CLI (`pip install antigravity-history` -> `aghistory export --full`) to generate a readable Markdown export alongside the raw `.jsonl`.
+
+#### **B. ChatGPT (Architecture & Master Project Prompt Thread)**
+
+- Open your ChatGPT architecture/planning thread in the browser:     &#x20;
+  - Click the thread menu / **Share** button (if submitting a verified link) and/or **Settings -> Data controls -> Export data** in ChatGPT to obtain the original ChatGPT export (`conversations.json` or `.html` / `.md` containing that thread).
+  - Save the unedited ChatGPT thread export into `prompts/` (e.g., `prompts/chatgpt-architecture-session.json` or `.md`).
+
+---
+
+### **4. Secret & PII Verification on Antigravity Session `[REDACTED_SESSION_ID_1]`**
+
+Before you export `transcript_full.jsonl`, I scanned `[REDACTED_USER_PATH]\.gemini\antigravity\brain\[REDACTED_SESSION_ID_1]\.system_generated\logs\transcript_full.jsonl`:
+
+- **Production Secrets / Credentials Found**: **None**     &#x20;
+  - **Neon Production URLs**: `0` real credentials found (all matches are template placeholders like `postgresql://<user>:<password>@<ep-host>-pooler.<region>.aws.neon.tech/...`).
+  - **Production `JWT_SECRET` / `ADMIN_PASSWORD` / Bearer JWTs**: `0` real production values found (only local dev/CI/test strings such as `[REDACTED_LOCAL_PASSWORD]`, `[REDACTED_TEST_SECRET]`, `smoke_test_secret_...`, and test-fixture `'[REDACTED_TEST_SECRET]'`).
+- **Optional Redactions Permitted by Incubyte Assessment**:     &#x20;
+  - **Local Windows Machine Path (`[REDACTED_USER_PATH]`)**: Present on `69` lines (`[REDACTED_USER_PATH]\.gemini\...`).
+  - **Personal Git Author Email (`[REDACTED_EMAIL]`)**: Present on `4` lines (inside `git log` outputs).
+  - If you redact these once copied into `prompts/`, replace only the literal strings (e.g., `[REDACTED_USER_PATH]` / `[REDACTED_EMAIL]`) while leaving all timestamps, `step_index` values, and message sequences untouched.
+
+---
+
+### **5. Missing Exports & Remaining Manual Actions**
+
+1. **Missing Files in `prompts/`**:     &#x20;
+   - Authentic ChatGPT architecture & master-prompt conversation export.
+   - Authentic Google Antigravity transcript export (`[REDACTED_SESSION_ID_1]`).
+2. **Remaining Steps for You**:     &#x20;
+   - Export/copy both unedited sessions into `prompts/` (and review/optionally redact `[REDACTED_USER_PATH]` + personal email, plus any personal details in your ChatGPT export).
+   - If you want me to verify the exported files inside `prompts/` for leaked credentials before committing, drop the files into `prompts/` and ask me to scan them.
+   - Complete your personal reflection under `Applicant Reflection & Manual Contributions` in `README.md`.
+   - Commit the added `prompts/` files (and your reflection edit) with the AI co-author trailers, then push `main` using **GitHub Desktop**.
