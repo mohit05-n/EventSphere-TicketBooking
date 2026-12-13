@@ -2,6 +2,11 @@
 
 **Discover. Book. Experience.**
 
+- **Live Deployment (Render)**: https://eventsphere-ticketbooking.onrender.com
+- **Live Swagger API Docs**: https://eventsphere-ticketbooking.onrender.com/api/docs
+
+> **Demonstration Platform**: The hosted EventSphere application features fictional demo events and simulated seat reservations — no real payment processing is performed.
+
 EventSphere is a production-ready, full-stack event ticket booking platform built with strict Test-Driven Development (Red-Green-Refactor), PostgreSQL transactional concurrency control, role-based access control (RBAC), and a responsive React + TypeScript interface.
 
 ---
@@ -328,7 +333,7 @@ Actual verified test and coverage results are recorded in [`docs/test-reports/TE
 
 - **GitHub Actions CI**: [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on push/PR to `main` with an isolated PostgreSQL 16 service, Prisma generation & test migrations, lint, format check, typecheck, unit/integration/coverage tests, production build, Playwright E2E suite, and artifact uploads.
 - **Docker**: Multi-stage [`Dockerfile`](./Dockerfile) builds `frontend/dist` and `backend/dist`, serves both on `0.0.0.0:${PORT}` as non-root `node` user, and monitors `/api/health`.
-- **Deployment**: Prepared for Render Web Service (Docker runtime) + Neon PostgreSQL. See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md). _(External Render/Neon accounts are not provisioned in this local workspace; manual steps are documented in `docs/DEPLOYMENT.md`.)_
+- **Deployment**: Deployed as a unified Docker Web Service on Render connected to Neon PostgreSQL at **https://eventsphere-ticketbooking.onrender.com** ([Swagger Docs](https://eventsphere-ticketbooking.onrender.com/api/docs)). Full setup and secure Windows PowerShell initialization instructions are documented in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ---
 

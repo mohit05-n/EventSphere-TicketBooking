@@ -82,7 +82,7 @@ $env:ADMIN_EMAIL = "admin@yourdomain.com"
 $env:ADMIN_PASSWORD = "<strong-unique-password-12+-chars>"
 npm run db:bootstrap-admin
 
-# 4. (Optional showcase step) Seed the 12 fictional demo events idempotently without overwriting bookings
+# 4. Seed ONLY the 12 fictional demo events + photographs idempotently (no demo users/admins created when NODE_ENV=production)
 $env:NODE_ENV = "production"
 $env:ALLOW_DEMO_SEED = "true"
 npm run db:seed
@@ -93,21 +93,24 @@ Remove-Item Env:DATABASE_URL, Env:DIRECT_URL, Env:ADMIN_NAME, Env:ADMIN_EMAIL, E
 
 > **Note on `db:seed` vs `db:bootstrap-admin`**:
 >
-> - `npm run db:bootstrap-admin` creates only the explicit production `ADMIN` account and refuses to overwrite non-admin accounts or accept passwords under 12 characters.
-> - `npm run db:seed` refuses to run under `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true` is explicitly passed, and uses safe upserts (`update: {}`) so existing bookings, ticket totals, and seat availability are never modified.
+> - `npm run db:bootstrap-admin` creates only your explicit production `ADMIN` account (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD >= 12 chars`) and refuses to alter non-admin accounts.
+> - `npm run db:seed` refuses to execute under `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true` is explicitly set. Under `NODE_ENV=production`, it seeds **only the 12 fictional events and their `/images/events/*.webp` photographs**, **never** creates predefined demo user or admin accounts, and uses safe upserts (`update: {}`) so existing bookings, ticket totals, and seat availability are never modified.
+> - In local non-production development (`NODE_ENV=development`), `npm run db:seed` preserves creating the local demo accounts (`user@eventsphere.local` and `admin@eventsphere.local`) alongside the 12 demo events.
 
 ---
 
 ## 5. Verify the Deployed Service
 
+Live Render service URL: **https://eventsphere-ticketbooking.onrender.com**
+
 1. **Health & Database Readiness**:
    ```text
-   GET https://<your-service>.onrender.com/api/health
+   GET https://eventsphere-ticketbooking.onrender.com/api/health
    ```
    Expected HTTP `200`: `{"status":"ok","service":"eventsphere-api","database":"connected"}`.
 2. **SPA Routing & Page Refresh**:
-   - Open `https://<your-service>.onrender.com/events` and press **F5 / Refresh** in the browser — Express fallback serves `index.html` cleanly without 404 errors, while unknown `/api/*` paths return JSON `404`.
+   - Open `https://eventsphere-ticketbooking.onrender.com/events` and press **F5 / Refresh** in the browser — Express fallback serves `index.html` cleanly without 404 errors, while unknown `/api/*` paths return JSON `404`.
 3. **Static Event Photographs**:
    - Confirm all 12 demo event photographs under `/images/events/*.webp` render properly on the dashboard, details view, and reservation modal.
 4. **Swagger API Documentation** (when `ENABLE_SWAGGER=true`):
-   - Open `https://<your-service>.onrender.com/api/docs`.
+   - Open `https://eventsphere-ticketbooking.onrender.com/api/docs`.

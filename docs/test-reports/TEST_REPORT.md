@@ -14,9 +14,9 @@
 | Code Quality (`format:check`, `lint`)  | Prettier + ESLint across workspaces            | Passed (0 errors)   | —        | —                                                      |
 | TypeScript (`typecheck`)               | Strict type checking (`backend` & `frontend`)  | Passed (0 errors)   | —        | —                                                      |
 | Production Build (`build`)             | Vite frontend bundle + Express `tsc` compile   | Passed              | —        | —                                                      |
-| Backend Unit + Integration (`vitest`)  | 20 suites against real PostgreSQL test DB      | **78 / 78 passed**  | `24.56s` | **94.99% Lines / 86.12% Branches / 97.87% Functions**  |
-| Frontend RTL (`vitest`)                | 8 component & routing test suites (jsdom)      | **20 / 20 passed**  | `10.10s` | **81.67% Lines / 78.19% Branches / 63.82% Functions**  |
-| Playwright E2E (`npm run test:e2e`)    | Desktop Chrome + Mobile Chrome (17 scenarios)  | **4 / 4 passed**    | `33.4s`  | Full-stack real browser + real PostgreSQL verification |
+| Backend Unit + Integration (`vitest`)  | 21 suites against real PostgreSQL test DB      | **82 / 82 passed**  | `28.36s` | **94.99% Lines / 86.12% Branches / 97.87% Functions**  |
+| Frontend RTL (`vitest`)                | 8 component & routing test suites (jsdom)      | **21 / 21 passed**  | `6.74s`  | **81.83% Lines / 78.39% Branches / 64.08% Functions**  |
+| Playwright E2E (`npm run test:e2e`)    | Desktop Chrome + Mobile Chrome (17 scenarios)  | **4 / 4 passed**    | `28.2s`  | Full-stack real browser + real PostgreSQL verification |
 | Production SPA Smoke Check             | `node backend/scripts/verify-prod-build.mjs`   | Passed (`200 OK`)   | —        | Verified `/events` SPA, `/images/events/*.webp`, `/api` 404 |
 | Demo Database Seed (`npm run db:seed`) | Idempotent seed of 12 events & local accounts  | Passed (`12` events)| —        | —                                                      |
 | Docker Production Image & Smoke Test   | Multi-stage build + `/api/health`, `/api/docs/`, `/` | Passed (`200 OK`) | —      | `status: ok`, `database: connected`                    |
@@ -25,7 +25,7 @@ All suites executed with **zero skipped tests** and **zero relaxed assertions**.
 
 ---
 
-## 2. Backend Test Results (78 / 78 Passed)
+## 2. Backend Test Results (82 / 82 Passed)
 
 Executed via `npm run test:coverage --workspace=backend`:
 
@@ -54,6 +54,7 @@ Executed via `npm run test:coverage --workspace=backend`:
 - `tests/integration/bookings-concurrency.test.ts` — 3 passed
 - `tests/integration/bookings-me.test.ts` — 2 passed
 - `tests/integration/bookings-cancel.test.ts` — 5 passed
+- `tests/integration/seed-and-bootstrap.test.ts` — 4 passed
 
 ### Backend V8 Coverage Breakdown
 
@@ -67,12 +68,12 @@ Executed via `npm run test:coverage --workspace=backend`:
 
 ---
 
-## 3. Frontend Component Test Results (20 / 20 Passed)
+## 3. Frontend Component Test Results (21 / 21 Passed)
 
 Executed via `npm run test:coverage --workspace=frontend`:
 
 - `tests/App.test.tsx` — 1 passed
-- `tests/AuthPages.test.tsx` — 3 passed
+- `tests/AuthPages.test.tsx` — 4 passed
 - `tests/ProtectedRoutes.test.tsx` — 4 passed
 - `tests/EventsDashboard.test.tsx` — 4 passed
 - `tests/BookingDialog.test.tsx` — 1 passed
@@ -82,9 +83,9 @@ Executed via `npm run test:coverage --workspace=frontend`:
 
 ### Frontend V8 Coverage Breakdown
 
-- **All Files**: `81.67%` Stmts | `78.19%` Branch | `63.82%` Funcs | `81.67%` Lines
-- `src/components/CategoryArtwork.tsx`: `100%` Stmts | `100%` Branch | `100%` Funcs | `100%` Lines
-- Note: `EventFormModalContent` mounts on demand when opened (`src/components/EventFormModal.tsx`), exercised end-to-end by Playwright, leaving RTL line coverage at `81.67%` (above the `80%` engineering target).
+- **All Files**: `81.83%` Stmts | `78.39%` Branch | `64.08%` Funcs | `81.83%` Lines
+- `src/components/CategoryArtwork.tsx` & `DemoNotice.tsx`: `100%` Stmts | `100%` Branch | `100%` Funcs | `100%` Lines
+- Note: `EventFormModalContent` mounts on demand when opened (`src/components/EventFormModal.tsx`), exercised end-to-end by Playwright, leaving RTL line coverage at `81.83%` (above the `80%` engineering target).
 
 ---
 
@@ -92,7 +93,7 @@ Executed via `npm run test:coverage --workspace=frontend`:
 
 Executed via `npm run test:e2e` against `backend/scripts/start-e2e-server.mjs` and PostgreSQL `eventsphere_test`:
 
-- `[chromium]` User journey (register, login, browse, verify unique loaded event photographs, search, filter, book 2 tickets, verify My Bookings total, cancel booking, verify seat restoration, block duplicate cancellation, verify non-admin access denied) — **Passed (`8.0s`)**
+- `[chromium]` User journey (register, login, browse, verify unique loaded event photographs, search, filter, book 2 tickets, verify My Bookings total, cancel booking, verify seat restoration, block duplicate cancellation, verify non-admin access denied) — **Passed (`7.3s`)**
 - `[chromium]` Admin journey (admin login, create event, edit event, add seats, delete eligible event) — **Passed (`1.2s`)**
-- `[mobile-chrome]` User journey (Pixel 7 mobile layout, event photographs & drawer) — **Passed (`16.0s`)**
+- `[mobile-chrome]` User journey (Pixel 7 mobile layout, event photographs & drawer) — **Passed (`11.5s`)**
 - `[mobile-chrome]` Admin journey (Pixel 7 mobile layout & admin sidebar drawer) — **Passed (`5.6s`)**
